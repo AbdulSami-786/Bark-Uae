@@ -64,10 +64,10 @@ function SearchBox({ onDone, className = '' }) {
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setFocus(true)}
           placeholder="Search iPhone 15, AirPods, iPad…"
-          className="w-full rounded-xl border border-white/10 bg-white/95 py-2.5 pl-10 pr-20 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-4 focus:ring-brand-300/40"
+          className="w-full rounded-xl border border-white/10 bg-white/95 py-2.5 pl-10 pr-24 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-4 focus:ring-brand-300/40"
           aria-label="Search products"
         />
-        <button type="submit" className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-bolt px-3 py-1.5 text-xs font-bold text-ink-900 hover:bg-bolt-dark">
+        <button type="submit" className="absolute right-1 top-1/2 h-9 -translate-y-1/2 rounded-lg bg-bolt px-4 text-xs font-bold text-ink-900 hover:bg-bolt-dark">
           Search
         </button>
       </form>
@@ -138,7 +138,7 @@ function Header() {
           <button onClick={() => setMenu(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white hover:bg-white/10 lg:hidden" aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>
-          <Link to="/" className="shrink-0" aria-label="BARQ home"><Logo /></Link>
+          <Link to="/" className="inline-flex h-10 shrink-0 items-center" aria-label="BARQ home"><Logo /></Link>
           <SearchBox className="hidden max-w-2xl flex-1 md:block" />
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <a href={telLink(settings)} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white/90 hover:bg-white/10 xl:flex">
@@ -276,13 +276,13 @@ function CartDrawer() {
                   <div className="min-w-0 flex-1">
                     <Link to={`/product/${p.id}`} onClick={() => setOpen(false)} className="line-clamp-2 text-sm font-bold leading-snug hover:text-brand-600">{p.name}</Link>
                     <p className="mt-0.5 text-xs text-ink-500">{[p.storage, p.color, p.condition].filter(Boolean).join(' · ')}</p>
-                    <div className="mt-2 flex items-center justify-between">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <div className="flex items-center rounded-lg border border-ink-200">
                         <button onClick={() => setQty(p.id, qty - 1)} className="grid h-8 w-8 place-items-center hover:bg-ink-50" aria-label={`Decrease quantity of ${p.name}`}><Minus className="h-3.5 w-3.5" /></button>
                         <span className="w-7 text-center text-sm font-bold">{qty}</span>
                         <button onClick={() => setQty(p.id, Math.min(Number(p.stock), qty + 1))} disabled={qty >= Number(p.stock)} className="grid h-8 w-8 place-items-center hover:bg-ink-50 disabled:opacity-30" aria-label={`Increase quantity of ${p.name}`}><Plus className="h-3.5 w-3.5" /></button>
                       </div>
-                      <span className="text-sm font-extrabold">{money(p.price * qty)}</span>
+                      <span className="whitespace-nowrap text-sm font-extrabold">{money(p.price * qty)}</span>
                     </div>
                   </div>
                   <button onClick={() => remove(p.id)} className="self-start rounded-lg p-1.5 text-ink-400 hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${p.name}`}><Trash2 className="h-4 w-4" /></button>
@@ -374,9 +374,9 @@ function WhatsAppFloat() {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
-      className={`fixed right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-xl shadow-green-900/30 transition hover:scale-105 sm:bottom-6 sm:right-6 ${lifted ? 'bottom-24 lg:bottom-6' : 'bottom-4'}`}
+      className={`fixed right-4 z-30 grid h-12 w-12 place-items-center sm:h-14 sm:w-14 rounded-full bg-[#25D366] text-white shadow-xl shadow-green-900/30 transition hover:scale-105 sm:bottom-6 sm:right-6 ${lifted ? 'bottom-24 lg:bottom-6' : 'bottom-4'}`}
     >
-      <MessageCircle className="h-7 w-7" />
+      <MessageCircle className="h-6 w-6 sm:h-7 sm:w-7" />
     </a>
   )
 }

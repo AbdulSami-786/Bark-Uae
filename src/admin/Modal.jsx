@@ -22,7 +22,7 @@ export function Modal({ title, onClose, children, footer, wide = false }) {
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-ink-100" aria-label="Close"><X className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <div className="flex flex-col-reverse gap-3 border-t border-ink-100 bg-ink-50 px-5 py-4 sm:flex-row sm:justify-end">{footer}</div>}
+        {footer && <div className="flex flex-row-reverse gap-3 border-t border-ink-100 bg-ink-50 px-5 py-4 [&>*]:flex-1 sm:[&>*]:flex-none sm:justify-end">{footer}</div>}
       </div>
     </div>
   )

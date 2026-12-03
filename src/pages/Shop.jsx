@@ -117,11 +117,11 @@ export default function Shop() {
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
           <p className="mt-1 text-sm text-ink-500">{loading ? 'Loading…' : `${filtered.length} product${filtered.length === 1 ? '' : 's'}`}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <button onClick={() => setDrawer(true)} className="btn-outline btn-sm lg:hidden">
             <SlidersHorizontal className="h-4 w-4" /> Filters{activeCount > 0 && <span className="ml-1 grid h-5 w-5 place-items-center rounded-full bg-ink-900 text-[11px] text-white">{activeCount}</span>}
           </button>
-          <select value={sort} onChange={(e) => set({ sort: e.target.value === 'newest' ? '' : e.target.value })} className="input !w-auto !py-2 text-xs font-semibold sm:text-sm" aria-label="Sort products">
+          <select value={sort} onChange={(e) => set({ sort: e.target.value === 'newest' ? '' : e.target.value })} className="input min-w-0 flex-1 !py-2 text-xs font-semibold sm:!w-auto sm:flex-none sm:text-sm" aria-label="Sort products">
             {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>

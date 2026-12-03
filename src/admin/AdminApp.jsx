@@ -115,7 +115,7 @@ export default function AdminApp() {
             </div>
             <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3">
               {TABS.map(([k, l, I]) => (
-                <button key={k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${tab === k ? 'bg-bolt text-ink-900' : 'bg-white/10 text-white'}`}>
+                <button key={k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-bold ${tab === k ? 'bg-bolt text-ink-900' : 'bg-white/10 text-white'}`}>
                   <I className="h-3.5 w-3.5" /> {l}
                   {badge[k] > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ink-900 px-1 text-[10px] text-bolt">{badge[k]}</span>}
                 </button>

@@ -77,7 +77,7 @@ const CONDITION_STYLE = {
 export function ConditionBadge({ value, className = '' }) {
   if (!value) return null
   return (
-    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 sm:px-2.5 sm:text-[11px] ring-inset ${CONDITION_STYLE[value] || 'bg-ink-100 text-ink-700 ring-ink-200'} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 sm:px-2.5 ring-inset ${CONDITION_STYLE[value] || 'bg-ink-100 text-ink-700 ring-ink-200'} ${className}`}>
       {value}
     </span>
   )

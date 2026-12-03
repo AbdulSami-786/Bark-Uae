@@ -90,7 +90,7 @@ export default function Checkout() {
             <Link to={user ? '/account' : `/track?id=${done.id}`} className="btn-outline">Track my order</Link>
           </div>
           {!user && <p className="mt-5 text-xs text-ink-500">Tip: <Link to="/login?mode=signup&next=/account" className="font-bold text-brand-600 underline">create an account</Link> to see all your orders in one place next time.</p>}
-          <Link to="/shop" className="mt-4 inline-block text-sm font-bold text-brand-600 hover:underline">Continue shopping →</Link>
+          <Link to="/shop" className="mt-4 inline-block py-2 text-sm font-bold text-brand-600 hover:underline">Continue shopping →</Link>
         </div>
       </div>
     )

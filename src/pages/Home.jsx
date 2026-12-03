@@ -81,10 +81,10 @@ function Usps() {
     <section className="container-x mt-5 sm:mt-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {USPS.map(({ icon: I, t, d }) => (
-          <div key={t} className="card flex items-center gap-3 p-3.5 sm:p-4">
+          <div key={t} className="card flex items-center gap-3 p-3.5 max-[380px]:flex-col max-[380px]:items-start max-[380px]:gap-2 sm:p-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><I className="h-5 w-5" /></span>
             <div className="min-w-0">
-              <p className="text-[13px] font-extrabold leading-tight sm:text-sm">{t}</p>
+              <p className="break-words text-[13px] font-extrabold leading-tight sm:text-sm">{t}</p>
               <p className="mt-0.5 hidden text-xs text-ink-500 sm:block">{d}</p>
             </div>
           </div>

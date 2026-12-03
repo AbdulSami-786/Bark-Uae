@@ -97,7 +97,7 @@ export default function CustomersAdmin() {
           {list.map((u) => (
             <li key={u.id} className="card flex flex-wrap items-center gap-4 p-4">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink-900 text-lg font-extrabold text-bolt">{u.name.trim()[0]?.toUpperCase()}</span>
-              <div className="min-w-0 flex-1 basis-56">
+              <div className="min-w-0 flex-1 basis-40">
                 <p className="flex items-center gap-2 truncate font-extrabold">{u.name}{u.role === 'admin' && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ink-900 px-2 py-0.5 text-[10px] font-bold text-bolt"><ShieldCheck className="h-3 w-3" /> Admin</span>}{u.id === me?.id && <span className="text-[10px] font-bold text-ink-400">(you)</span>}</p>
                 <p className="truncate text-xs text-ink-500">{u.email} · {u.phone}</p>
                 <p className="text-xs text-ink-400">Joined {fmtDate(u.createdAt)}</p>

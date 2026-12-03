@@ -8,9 +8,9 @@ import { EMIRATES } from '../lib/config'
 import { digits, fmtDate } from '../lib/format'
 
 const TABS = [
-  ['orders', 'My orders', PackageSearch],
-  ['quotes', 'Sell quotations', BadgeDollarSign],
-  ['profile', 'Profile', UserRound],
+  ['orders', 'My orders', PackageSearch, 'Orders'],
+  ['quotes', 'Sell quotations', BadgeDollarSign, 'Quotes'],
+  ['profile', 'Profile', UserRound, 'Profile'],
 ]
 
 export default function Account() {
@@ -54,7 +54,7 @@ export default function Account() {
     <div className="container-x py-6 sm:py-10">
       <div className="card flex flex-wrap items-center gap-4 p-5 sm:p-6">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink-900 text-2xl font-extrabold text-bolt">{user.name.trim()[0]?.toUpperCase()}</span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[10rem] flex-1">
           <h1 className="truncate text-xl font-extrabold sm:text-2xl">Hi, {user.name.split(' ')[0]} 👋</h1>
           <p className="truncate text-sm text-ink-500">{user.email} · Member since {fmtDate(user.createdAt).replace(/, \d\d:\d\d/, '')}</p>
         </div>
@@ -68,10 +68,10 @@ export default function Account() {
         </button>
       )}
 
-      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto border-b border-ink-200" role="tablist">
-        {TABS.map(([k, l, I]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-bold transition ${tab === k ? 'border-ink-900 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>
-            <I className="h-4 w-4" /> {l}
+      <div className="no-scrollbar mt-6 flex gap-1 overflow-x-auto border-b border-ink-200 sm:gap-2" role="tablist">
+        {TABS.map(([k, l, I, short]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 max-[379px]:px-2.5 sm:px-4 text-sm font-bold transition ${tab === k ? 'border-ink-900 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>
+            <I className="h-4 w-4 max-[379px]:hidden" /> <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{l}</span>
             {badge[k] > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bolt px-1 text-[11px] font-extrabold text-ink-900">{badge[k]}</span>}
           </button>
         ))}

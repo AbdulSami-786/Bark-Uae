@@ -27,7 +27,7 @@ export default function ProductCard({ product: p }) {
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-wider text-ink-400 sm:text-[11px]">{p.brand}</span>
+          <span className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wide text-ink-400">{p.brand}</span>
           <ConditionBadge value={p.condition} />
         </div>
         <Link to={productUrl(p)} className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-ink-900 hover:text-brand-600 sm:text-[15px]">
@@ -44,10 +44,10 @@ export default function ProductCard({ product: p }) {
           <button
             onClick={() => add(p)}
             disabled={out}
-            className="btn-dark btn-sm mt-3 w-full"
+            className="btn-dark btn-sm mt-3 w-full whitespace-nowrap"
             aria-label={`Add ${p.name} to cart`}
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4 max-[359px]:hidden" />
             {out ? 'Sold out' : 'Add to cart'}
           </button>
         </div>
