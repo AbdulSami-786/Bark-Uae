@@ -142,3 +142,11 @@
     font-size: 16px;
   }
 }
+
+/* Arabic: a font with proper Arabic glyphs, and no letter-spacing (it breaks joined letters) */
+html[dir='rtl'] body {
+  font-family: 'Cairo', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+html[dir='rtl'] * {
+  letter-spacing: 0 !important;
+}

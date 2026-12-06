@@ -42,7 +42,7 @@ export function readCache() {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY))
     if (!c || !Array.isArray(c.products) || typeof c.settings !== 'object' || !c.settings) return null
-    return { products: c.products.filter((p) => p && typeof p === 'object' && p.id), settings: { ...DEFAULT_SETTINGS, ...c.settings } }
+    return { products: c.products.filter((p) => p && typeof p === 'object' && p.id), settings: { ...DEFAULT_SETTINGS, ...c.settings }, config: c.config || null }
   } catch {
     return null
   }
@@ -50,7 +50,7 @@ export function readCache() {
 
 export async function fetchStore() {
   const data = await call('bootstrap')
-  const out = { products: data.products || [], settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) } }
+  const out = { products: data.products || [], settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) }, config: data.config || null }
   try {
     if (!DEMO) localStorage.setItem(CACHE_KEY, JSON.stringify(out))
   } catch {

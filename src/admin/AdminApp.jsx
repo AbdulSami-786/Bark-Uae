@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { LayoutDashboard, Package, ClipboardList, Repeat, Settings, Users, LogOut, ExternalLink, AlertTriangle, RefreshCw, Info, ShieldAlert } from 'lucide-react'
+import { LayoutDashboard, Package, ClipboardList, Repeat, Settings, Users, LogOut, AlertTriangle, RefreshCw, Info, ShieldAlert, Globe } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { DEMO } from '../lib/config'
 import { DEMO_ADMIN } from '../lib/demoBackend'
@@ -10,6 +10,7 @@ import Dashboard from './Dashboard'
 import ProductsAdmin from './ProductsAdmin'
 import { OrdersAdmin, RequestsAdmin } from './OrdersAdmin'
 import SettingsAdmin from './SettingsAdmin'
+import WebsiteAdmin from './WebsiteAdmin'
 import CustomersAdmin from './CustomersAdmin'
 
 const TABS = [
@@ -18,6 +19,7 @@ const TABS = [
   ['orders', 'Orders', ClipboardList],
   ['requests', 'Sell / Enquiries', Repeat],
   ['customers', 'Customers', Users],
+  ['website', 'Website', Globe],
   ['settings', 'Settings', Settings],
 ]
 
@@ -97,7 +99,6 @@ export default function AdminApp() {
             </nav>
             <div className="space-y-1 border-t border-white/10 p-3">
               <p className="truncate px-3.5 pb-1 text-xs text-ink-400">{user.name} · admin</p>
-              <Link to="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-300 hover:bg-white/10 hover:text-white"><ExternalLink className="h-4 w-4" /> View store</Link>
               <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-300 hover:bg-white/10 hover:text-white"><LogOut className="h-4 w-4" /> Log out</button>
             </div>
           </div>
@@ -109,7 +110,6 @@ export default function AdminApp() {
             <div className="flex items-center justify-between px-4 py-3">
               <img src="/images/logo.png" alt="BARQ" className="h-8" />
               <div className="flex items-center gap-1 text-white">
-                <Link to="/" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10" aria-label="View store"><ExternalLink className="h-5 w-5" /></Link>
                 <button onClick={logout} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10" aria-label="Log out"><LogOut className="h-5 w-5" /></button>
               </div>
             </div>
@@ -147,6 +147,7 @@ export default function AdminApp() {
                 {tab === 'orders' && <OrdersAdmin />}
                 {tab === 'requests' && <RequestsAdmin />}
                 {tab === 'customers' && <CustomersAdmin />}
+                {tab === 'website' && <WebsiteAdmin />}
                 {tab === 'settings' && <SettingsAdmin />}
               </>
             ) : null}

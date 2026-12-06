@@ -24,7 +24,7 @@ Demo admin: log in at `/login` with `admin@barq.ae` / `admin123` (the login page
 1. Create a new Google Sheet, e.g. **"BARQ Store Database"**.
 2. **Extensions ▸ Apps Script**. Delete the sample code and paste the whole of [`apps-script/Code.gs`](apps-script/Code.gs). Save (💾).
 3. Reload the Google Sheet. A new menu **BARQ Store** appears.
-   - **1. Create / repair sheets** → approve the permission prompts (Sheets + Drive; Drive is used for product photos). Run this again after every update of `Code.gs` – it adds any new columns.
+   - **1. Create / repair sheets** → approve the permission prompts (Sheets + Drive; Drive is used for product photos). Run this again after every update of `Code.gs` – it adds any new columns (this release adds `nameAr`, `descriptionAr`, `extra`, `images`).
    - **3. Add sample products** (optional).
    - **4. Check sheets (diagnose)** – shows every sheet's header row and flags anything missing or blank. Run it if login or saving ever behaves oddly; **1. Create / repair sheets** fixes what it reports.
 4. In the Apps Script editor: **Deploy ▸ New deployment ▸ ⚙ Web app**
@@ -41,22 +41,23 @@ Demo admin: log in at `/login` with `admin@barq.ae` / `admin123` (the login page
    1. Open the website → **Create account** (use your own email).
    2. Back in the Google Sheet: **BARQ Store ▸ 2. Make a user an admin**, type your email, OK.
       *(Or open the `Users` sheet and type `admin` in the `role` column of your row.)*
-   3. Refresh the website – an **Admin panel** button appears in the header and on your account page.
+   3. Refresh and log in – admin accounts go straight to the Admin panel (`/admin`). Admins cannot browse the shop, order or sell; use a separate customer account to test the storefront.
 
 > **After you edit `Code.gs` later:** Deploy ▸ *Manage deployments* ▸ ✏ ▸ Version: **New version** ▸ Deploy. The URL stays the same.
 
 ## 3. Using the Admin panel
 
-Log in normally, then open `https://your-site/admin` (or press **Admin panel**). Non-admin accounts see "No admin access".
+Log in with an admin account – you land on `https://your-site/admin` automatically (admins only ever see the panel, never the shop). Non-admin accounts see "No admin access".
 
 | Tab | What you can do |
 | --- | --- |
 | Dashboard | Live product count, sold-out / low stock, new orders, requests, customers, accepted quotes |
 | Products | **Add**, **edit**, **duplicate**, **delete**, hide/show, mark featured, upload photos (auto-resized, saved to Drive), specs editor |
 | Orders | Change status (customers see it in their tracking timeline), add a tracking note, call / WhatsApp the customer, delete. Stock is reduced when an order arrives and returned if you set it to *Cancelled* |
-| Sell / Enquiries | Sell & trade-in requests: **send a quotation** (price, note, validity), see the customer's Accept / Decline, plus contact-form messages |
+| Sell / Enquiries | Sell requests (with the customer's photos and answers): **send an estimate** (price, note, validity). The customer then visits your shop with the device – selling is in-shop only. Plus contact-form messages |
+| Website | **Banners & offers**, **Texts** (every heading/button, English + Arabic), **Forms** (Order / Sell / Contact: add, remove, reorder, rename, make required or optional, choose field type), **Theme** (colour presets), **FAQs** |
 | Customers | All accounts with order counts. **Make admin / Remove admin**, reset a customer's password (gives a temporary one), delete an account |
-| Settings | Phone, WhatsApp, address, hours, social links, delivery fee, free-delivery limit, announcement bar |
+| Settings | Phone, WhatsApp, address, hours, social links, delivery fee, free-delivery limit, announcement bar (plus Arabic versions of each text) |
 
 Safeguards: you cannot remove your own admin access, remove the last admin, or delete an admin account (demote first).
 
@@ -65,9 +66,12 @@ You can also edit the Google Sheet directly (keep row 1 headers). In the `images
 ## 4. Customer accounts, tracking & quotations
 
 - `/login` – log in or create an account (email or phone + password). `/account` – orders, sell quotations, profile, change password.
-- Orders and sell requests made while logged in are linked to the account and tracked live (`New → Confirmed → Out for delivery / Ready for pickup → Delivered`).
+- Orders and sell requests are linked to the account and tracked live (`New → Confirmed → Out for delivery / Ready for pickup → Delivered`).
 - `/track` – guests can look up an order or request with the reference (e.g. `BQ-123456`) and the phone number used.
-- Sell quotation flow: customer submits a request → admin sends a quote → customer accepts or declines in their account (quotes expire after the chosen number of days).
+- Two kinds of visitor: **guest** (can browse the shop, read everything, use the contact form and track an older order with reference + phone) and **logged-in customer** (the only one who can place an **order** or send a **sell / trade-in request**). Guests who try are asked to log in or create an account first. This is enforced on the server too, so it cannot be bypassed from the browser.
+- Sell flow (in-shop only): customer fills the sell form with device photos → admin sends an estimate → customer sees it with your shop address and phone and chooses *I'll visit the shop* or *Not interested*. Nothing is shipped or paid online.
+- **Arabic / English:** the header switch flips the whole site (RTL for Arabic). Type Arabic names/descriptions per product in **Admin ▸ Products**, Arabic site texts in **Admin ▸ Website ▸ Texts**, Arabic contact details in **Settings**. Anything left blank shows in English.
+- **Spec filters:** the Shop page can filter by battery (mAh), camera (MP), video (4K/8K…) and RAM, read from each product's `specs` lines (e.g. `Battery: 4422 mAh`, `Camera: 48MP`, `Video: 4K`, `RAM: 8GB`).
 - No email service is used. If a customer forgets their password they message you on WhatsApp and you reset it in **Admin ▸ Customers**.
 
 ## 5. Deploy the website
@@ -89,15 +93,15 @@ Upload `dist/` to Netlify, Vercel, Cloudflare Pages or any static host. The Web 
 
 ## 7. Sheet columns (reference)
 
-**Products:** id · name · brand · category · condition · storage · color · price · oldPrice · stock · badge · warranty · description · images · specs · featured · active · createdAt · updatedAt
+**Products:** id · name · nameAr · brand · category · condition · storage · color · price · oldPrice · stock · badge · warranty · description · descriptionAr · images · specs · featured · active · createdAt · updatedAt
 - `specs` – one per line: `Chip: A17 Pro`
 - `featured` / `active` – TRUE / FALSE (empty `active` = live)
 
-**Orders:** id · createdAt · status · name · phone · email · method · emirate · address · notes · items (JSON) · subtotal · delivery · total · payment · userId · history · trackingNote
+**Orders:** id · createdAt · status · name · phone · email · method · emirate · address · notes · items (JSON) · subtotal · delivery · total · payment · userId · history · trackingNote · extra
 
-**Requests:** id · createdAt · status · type · name · phone · device · storage · condition · battery · expected · message · userId · quoteAmount · quoteNote · quoteExpires · quotedAt · response · history
+**Requests:** id · createdAt · status · type · name · phone · device · storage · condition · battery · expected · message · userId · quoteAmount · quoteNote · quoteExpires · quotedAt · response · history · images · extra
 
 **Users:** id · createdAt · name · email · phone · address · emirate · role · salt · passHash
 - `role` – `admin` or empty / `user`. Never edit `salt` / `passHash` by hand.
 
-**Settings:** key · value
+**Settings:** key · value (includes `siteConfig` – the JSON saved by Admin ▸ Website, and Arabic keys such as `taglineAr`)

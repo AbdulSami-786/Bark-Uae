@@ -25,6 +25,15 @@ const GROUPS = [
     ['deliveryNote', 'Delivery note (product page)'],
     ['warrantyNote', 'Default warranty note'],
   ]],
+  ['Arabic versions', [
+    ['storeNameAr', 'Store name (Arabic)'],
+    ['taglineAr', 'Tagline (Arabic)'],
+    ['addressAr', 'Store address (Arabic)'],
+    ['hoursAr', 'Opening hours (Arabic)'],
+    ['announcementAr', 'Announcement bar (Arabic)'],
+    ['deliveryNoteAr', 'Delivery note (Arabic)'],
+    ['warrantyNoteAr', 'Default warranty note (Arabic)'],
+  ], 'Shown instead of the English text when a visitor switches the website to Arabic. Leave empty to show the English text.'],
 ]
 
 export default function SettingsAdmin() {
@@ -63,13 +72,14 @@ export default function SettingsAdmin() {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      {GROUPS.map(([title, fields]) => (
+      {GROUPS.map(([title, fields, note]) => (
         <section key={title} className="card p-5 sm:p-6">
-          <h2 className="mb-4 text-lg font-extrabold">{title}</h2>
+          <h2 className="mb-1 text-lg font-extrabold">{title}</h2>
+          {note ? <p className="mb-4 text-sm text-ink-500">{note}</p> : <div className="mb-3" />}
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map(([k, label, hint]) => (
-              <div key={k} className={['announcement', 'address', 'hours', 'deliveryNote', 'warrantyNote', 'tagline'].includes(k) ? 'sm:col-span-2' : ''}>
-                <Field label={label} hint={hint}><input className="input" value={f[k] ?? ''} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))} /></Field>
+              <div key={k} className={['announcement', 'address', 'hours', 'deliveryNote', 'warrantyNote', 'tagline', 'announcementAr', 'addressAr', 'hoursAr', 'deliveryNoteAr', 'warrantyNoteAr', 'taglineAr'].includes(k) ? 'sm:col-span-2' : ''}>
+                <Field label={label} hint={hint}><input className="input" dir={k.endsWith('Ar') ? 'rtl' : undefined} value={f[k] ?? ''} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))} /></Field>
               </div>
             ))}
           </div>

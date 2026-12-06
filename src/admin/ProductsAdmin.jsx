@@ -7,7 +7,7 @@ import { compressImage } from '../lib/api'
 import { CONDITIONS, DEFAULT_CATEGORIES } from '../lib/config'
 import { money } from '../lib/format'
 
-const BLANK = { id: '', name: '', brand: 'Apple', category: 'iPhones', condition: 'Brand New', storage: '', color: '', price: '', oldPrice: '', stock: 1, badge: '', warranty: '', description: '', images: [], specs: [], featured: false, active: true }
+const BLANK = { id: '', name: '', brand: 'Apple', category: 'iPhones', condition: 'Brand New', storage: '', color: '', price: '', oldPrice: '', stock: 1, badge: '', warranty: '', description: '', nameAr: '', descriptionAr: '', images: [], specs: [], featured: false, active: true }
 
 export default function ProductsAdmin() {
   const { data, api, setData } = useAdmin()
@@ -215,7 +215,7 @@ function ProductForm({ initial, categories, onClose, onSaved }) {
     try {
       const product = {
         ...f,
-        name: f.name.trim(), brand: f.brand.trim(), category: f.category.trim(),
+        name: f.name.trim(), nameAr: (f.nameAr || '').trim(), descriptionAr: (f.descriptionAr || '').trim(), brand: f.brand.trim(), category: f.category.trim(),
         price: Number(f.price), oldPrice: Number(f.oldPrice) || 0, stock: Math.floor(Number(f.stock)),
         specs: f.specs.filter((s) => s.k.trim() && s.v.trim()).map((s) => ({ k: s.k.trim(), v: s.v.trim() })),
       }
@@ -242,6 +242,7 @@ function ProductForm({ initial, categories, onClose, onSaved }) {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><Field label="Product name *" error={errors.name}><input className="input" value={f.name} onChange={set('name')} placeholder="e.g. iPhone 15 Pro Max" /></Field></div>
+        <div className="sm:col-span-2"><Field label="Product name in Arabic (optional)" hint="Shown instead of the English name when the website is in Arabic"><input className="input" dir="rtl" value={f.nameAr || ''} onChange={set('nameAr')} /></Field></div>
         <Field label="Brand *" error={errors.brand}><input className="input" list="brands" value={f.brand} onChange={set('brand')} /><datalist id="brands">{brands.map((b) => <option key={b} value={b} />)}</datalist></Field>
         <Field label="Category *" error={errors.category}><input className="input" list="cats" value={f.category} onChange={set('category')} /><datalist id="cats">{categories.map((c) => <option key={c} value={c} />)}</datalist></Field>
         <Field label="Condition"><select className="input" value={f.condition} onChange={set('condition')}>{CONDITIONS.map((c) => <option key={c}>{c}</option>)}</select></Field>
@@ -253,6 +254,7 @@ function ProductForm({ initial, categories, onClose, onSaved }) {
         <Field label="Stock quantity *" error={errors.stock}><input className="input" type="number" min="0" inputMode="numeric" value={f.stock} onChange={set('stock')} /></Field>
         <Field label="Warranty" hint="Leave empty to use the store default"><input className="input" value={f.warranty} onChange={set('warranty')} placeholder="6 months Barq warranty" /></Field>
         <div className="sm:col-span-2"><Field label="Description"><textarea className="input min-h-24" value={f.description} onChange={set('description')} placeholder="Condition notes, what's in the box, battery health…" /></Field></div>
+        <div className="sm:col-span-2"><Field label="Description in Arabic (optional)"><textarea className="input min-h-20" dir="rtl" value={f.descriptionAr || ''} onChange={set('descriptionAr')} /></Field></div>
 
         {/* images */}
         <div className="sm:col-span-2">

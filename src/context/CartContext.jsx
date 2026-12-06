@@ -57,7 +57,7 @@ export function CartProvider({ children }) {
         return [...prev, { id: product.id, qty: Math.min(max, qty) }]
       })
       if (openDrawer) setOpen(true)
-      else setToast(`${product.name} added to cart`)
+      else setToast({ name: product.nameAr && document.documentElement.lang === 'ar' ? product.nameAr : product.name })
     },
     [],
   )

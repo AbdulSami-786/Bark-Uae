@@ -55,6 +55,18 @@ function adminOnly(p) {
   if (u.role !== 'admin') throw fail('Your account does not have admin access.', 'FORBIDDEN')
   return u
 }
+function requireCustomer(db, token) {
+  const u = userFrom(db, token) // throws AUTH when missing / invalid
+  if (u.role === 'admin') throw fail('Admin accounts cannot place orders or requests. Please use a customer account.')
+  return u
+}
+function rejectAdmin(db, token) {
+  try {
+    if (token && userFrom(db, token).role === 'admin') throw fail('Admin accounts cannot place orders or requests. Please use a customer account.')
+  } catch (e) {
+    if (e.code !== 'AUTH') throw e
+  }
+}
 const optionalUserId = (db, token) => {
   try {
     return userFrom(db, token).id
@@ -70,9 +82,10 @@ export async function demoCall(action, p = {}) {
   if (!db.users.some((u) => u.role === 'admin')) db.users.unshift(demoAdminUser())
   switch (action) {
     case 'bootstrap':
-      return { products: db.products.filter((x) => x.active), settings: db.settings }
+      return { products: db.products.filter((x) => x.active), settings: db.settings, config: db.config || null }
 
     case 'createOrder': {
+      requireCustomer(db, p.userToken)
       const order = { id: code('BQ'), createdAt: nowIso(), status: 'New', trackingNote: '', userId: optionalUserId(db, p.userToken), ...p.order }
       pushHist(order, 'New')
       for (const it of order.items) {
@@ -85,7 +98,10 @@ export async function demoCall(action, p = {}) {
     }
 
     case 'createRequest': {
-      const r = { id: code('RQ'), createdAt: nowIso(), status: 'New', userId: optionalUserId(db, p.userToken), ...p.request }
+      if (p.request && p.request.type === 'Enquiry') rejectAdmin(db, p.userToken)
+      else requireCustomer(db, p.userToken)
+      const { images, ...rest } = p.request
+      const r = { id: code('RQ'), createdAt: nowIso(), status: 'New', userId: optionalUserId(db, p.userToken), ...rest, images: (images || []).slice(0, 4) }
       pushHist(r, 'New')
       db.requests.unshift(r)
       save(db)
@@ -159,7 +175,7 @@ export async function demoCall(action, p = {}) {
     // ---------- admin (requires a logged-in account with role admin) ----------
     case 'adminData':
       adminOnly(p)
-      return { products: db.products, orders: db.orders, requests: db.requests, users: db.users.map(publicUser), settings: db.settings }
+      return { products: db.products, orders: db.orders, requests: db.requests, users: db.users.map(publicUser), settings: db.settings, config: db.config || null }
 
     case 'saveProduct': {
       adminOnly(p)
@@ -291,6 +307,12 @@ export async function demoCall(action, p = {}) {
       db.settings = { ...db.settings, ...p.settings }
       save(db)
       return { settings: db.settings }
+
+    case 'saveSiteConfig':
+      adminOnly(p)
+      db.config = p.config
+      save(db)
+      return { config: db.config }
 
     case 'uploadImage':
       adminOnly(p)

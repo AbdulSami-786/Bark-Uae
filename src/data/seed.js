@@ -19,7 +19,10 @@ const mk = (o) => ({
 const iphoneSpecs = (display, chip, camera, battery) => [
   { k: 'Display', v: display },
   { k: 'Chip', v: chip },
+  { k: 'RAM', v: /A17|A16/.test(chip) ? '8GB' : '6GB' },
   { k: 'Camera', v: camera },
+  { k: 'Video', v: '4K up to 60fps' },
+  { k: 'Battery', v: /6\.7/.test(display) ? '4422 mAh' : /6\.1/.test(display) ? '3274 mAh' : '3200 mAh' },
   { k: 'Battery Health', v: battery },
   { k: 'SIM', v: 'Dual (nano-SIM + eSIM)' },
 ]
@@ -33,7 +36,7 @@ export const SEED_PRODUCTS = [
   mk({ name: 'iPhone 12', brand: 'Apple', category: 'iPhones', price: 1199, oldPrice: 1399, condition: 'Good', storage: '64GB', color: 'Green', stock: 2, badge: 'Low stock', description: 'Affordable iPhone 12 with 5G and OLED display.', specs: iphoneSpecs('6.1" Super Retina XDR', 'A14 Bionic', '12MP Dual camera', '86%') }),
   mk({ name: 'iPhone 11', brand: 'Apple', category: 'iPhones', price: 849, condition: 'Good', storage: '64GB', color: 'Black', stock: 8, description: 'Budget-friendly iPhone 11. Tested, cleaned and ready to use.', specs: iphoneSpecs('6.1" Liquid Retina', 'A13 Bionic', '12MP Dual camera', '85%') }),
   mk({ name: 'iPhone XR', brand: 'Apple', category: 'iPhones', price: 549, condition: 'Fair', storage: '64GB', color: 'Red', stock: 3, description: 'Entry-level iPhone XR in Red. Visible signs of use, fully working.', specs: iphoneSpecs('6.1" Liquid Retina', 'A12 Bionic', '12MP Wide', '82%') }),
-  mk({ name: 'Galaxy S24 Ultra', brand: 'Samsung', category: 'Android Phones', price: 3799, oldPrice: 4199, condition: 'Brand New', storage: '256GB', color: 'Black', stock: 3, featured: true, warranty: '1 year Samsung warranty', description: 'Brand new Samsung Galaxy S24 Ultra with Galaxy AI, titanium frame and S Pen.', specs: [{ k: 'Display', v: '6.8" Dynamic AMOLED 2X 120Hz' }, { k: 'Chip', v: 'Snapdragon 8 Gen 3' }, { k: 'Camera', v: '200MP Main + 12MP + 50MP + 10MP' }, { k: 'RAM', v: '12GB' }] }),
+  mk({ name: 'Galaxy S24 Ultra', brand: 'Samsung', category: 'Android Phones', price: 3799, oldPrice: 4199, condition: 'Brand New', storage: '256GB', color: 'Black', stock: 3, featured: true, warranty: '1 year Samsung warranty', description: 'Brand new Samsung Galaxy S24 Ultra with Galaxy AI, titanium frame and S Pen.', specs: [{ k: 'Display', v: '6.8" Dynamic AMOLED 2X 120Hz' }, { k: 'Chip', v: 'Snapdragon 8 Gen 3' }, { k: 'Camera', v: '200MP Main + 12MP + 50MP + 10MP' }, { k: 'Video', v: '8K at 30fps' }, { k: 'Battery', v: '5000 mAh' }, { k: 'RAM', v: '12GB' }] }),
   mk({ name: 'iPad Air (5th Gen) Wi-Fi', brand: 'Apple', category: 'Tablets', price: 1899, oldPrice: 2199, condition: 'Like New', storage: '64GB', color: 'Space Gray', stock: 2, description: 'Like-new iPad Air with M1 chip. Perfect for work, study and play.', specs: [{ k: 'Display', v: '10.9" Liquid Retina' }, { k: 'Chip', v: 'Apple M1' }, { k: 'Connectivity', v: 'Wi-Fi' }] }),
   mk({ name: 'iPad (9th Gen) Wi-Fi', brand: 'Apple', category: 'Tablets', price: 1099, condition: 'Good', storage: '64GB', color: 'Silver', stock: 4, description: 'Reliable iPad 9th generation for everyday use.', specs: [{ k: 'Display', v: '10.2" Retina' }, { k: 'Chip', v: 'A13 Bionic' }, { k: 'Connectivity', v: 'Wi-Fi' }] }),
   mk({ name: 'Apple Watch Series 9 (45mm)', brand: 'Apple', category: 'Smart Watches', price: 1499, oldPrice: 1699, condition: 'Like New', storage: '64GB', color: 'Midnight', stock: 3, featured: true, description: 'Like-new Apple Watch Series 9 GPS with aluminium case and Sport Band.', specs: [{ k: 'Case', v: '45mm Aluminium' }, { k: 'Connectivity', v: 'GPS' }, { k: 'Battery Health', v: '97%' }] }),

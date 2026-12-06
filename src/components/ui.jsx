@@ -4,6 +4,7 @@ import {
   Smartphone, Tablet, Watch, Headphones, Laptop, Package, ArrowRight, ImageOff,
 } from 'lucide-react'
 import { colorSwatch } from '../lib/format'
+import { useT } from '../lib/i18n'
 
 export const ICONS = { smartphone: Smartphone, tablet: Tablet, watch: Watch, headphones: Headphones, laptop: Laptop, package: Package }
 
@@ -75,15 +76,17 @@ const CONDITION_STYLE = {
 }
 
 export function ConditionBadge({ value, className = '' }) {
+  const { t } = useT()
   if (!value) return null
   return (
     <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 sm:px-2.5 ring-inset ${CONDITION_STYLE[value] || 'bg-ink-100 text-ink-700 ring-ink-200'} ${className}`}>
-      {value}
+      {t(value)}
     </span>
   )
 }
 
-export function SectionHead({ title, sub, to, cta = 'View all' }) {
+export function SectionHead({ title, sub, to, cta }) {
+  const { t } = useT()
   return (
     <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
       <div>
@@ -92,8 +95,8 @@ export function SectionHead({ title, sub, to, cta = 'View all' }) {
       </div>
       {to && (
         <Link to={to} className="group inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700">
-          {cta}
-          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          {cta || t('View all')}
+          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5 rtl:rotate-180" />
         </Link>
       )}
     </div>
@@ -111,7 +114,8 @@ export function Empty({ icon: Icon = ImageOff, title, children, as: Tag = 'h3' }
 }
 
 export function Spinner({ className = 'h-5 w-5' }) {
-  return <span className={`inline-block animate-spin rounded-full border-2 border-current border-t-transparent ${className}`} aria-label="Loading" />
+  const { t } = useT()
+  return <span className={`inline-block animate-spin rounded-full border-2 border-current border-t-transparent ${className}`} aria-label={t('Loading')} />
 }
 
 export function Field({ label, error, children, hint }) {

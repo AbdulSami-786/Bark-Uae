@@ -10,9 +10,9 @@
  */
 
 const SHEET_HEADERS = {
-  Products: ['id', 'name', 'brand', 'category', 'condition', 'storage', 'color', 'price', 'oldPrice', 'stock', 'badge', 'warranty', 'description', 'images', 'specs', 'featured', 'active', 'createdAt', 'updatedAt'],
-  Orders: ['id', 'createdAt', 'status', 'name', 'phone', 'email', 'method', 'emirate', 'address', 'notes', 'items', 'subtotal', 'delivery', 'total', 'payment', 'userId', 'history', 'trackingNote'],
-  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history'],
+  Products: ['id', 'name', 'brand', 'category', 'condition', 'storage', 'color', 'price', 'oldPrice', 'stock', 'badge', 'warranty', 'description', 'images', 'specs', 'featured', 'active', 'createdAt', 'updatedAt', 'nameAr', 'descriptionAr'],
+  Orders: ['id', 'createdAt', 'status', 'name', 'phone', 'email', 'method', 'emirate', 'address', 'notes', 'items', 'subtotal', 'delivery', 'total', 'payment', 'userId', 'history', 'trackingNote', 'extra'],
+  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history', 'images', 'extra'],
   Users: ['id', 'createdAt', 'name', 'email', 'phone', 'address', 'emirate', 'role', 'salt', 'passHash'],
   Settings: ['key', 'value'],
 };
@@ -36,6 +36,13 @@ const DEFAULT_SETTINGS = {
   deliveryFee: '25',
   deliveryNote: 'Same-day delivery in Dubai & Sharjah, 1–2 days across the rest of the UAE.',
   warrantyNote: 'Every device is tested before sale and comes with Barq store warranty.',
+  // Arabic versions (shown when the visitor switches the site to Arabic)
+  taglineAr: '',
+  announcementAr: '',
+  addressAr: '',
+  hoursAr: '',
+  deliveryNoteAr: '',
+  warrantyNoteAr: '',
 };
 
 const ORDER_STATUSES = ['New', 'Confirmed', 'Out for delivery', 'Ready for pickup', 'Delivered', 'Cancelled'];
@@ -216,6 +223,7 @@ function route_(b) {
     case 'deleteOrder': requireAdmin_(b.userToken); return withLock_(function () { deleteById_('Orders', b.id); return {}; });
     case 'setRequestStatus': requireAdmin_(b.userToken); return withLock_(function () { setRequestStatus_(b.id, b.status); return {}; });
     case 'deleteRequest': requireAdmin_(b.userToken); return withLock_(function () { deleteById_('Requests', b.id); return {}; });
+    case 'saveSiteConfig': requireAdmin_(b.userToken); return withLock_(function () { return { config: saveSiteConfig_(b.config) }; });
     case 'saveSettings': requireAdmin_(b.userToken); return withLock_(function () { return { settings: saveSettings_(b.settings || {}) }; });
     case 'uploadImage': requireAdmin_(b.userToken); return uploadImage_(b.name, b.dataUrl);
     default: throw new Error('Unknown action');
@@ -233,6 +241,7 @@ function bootstrap_() {
   const out = {
     products: readTable_('Products').map(toProduct_).filter(function (p) { return p.active; }),
     settings: getSettings_(),
+    config: getSiteConfig_(),
   };
   const s = JSON.stringify(out);
   if (s.length < 90000) cache.put('bootstrap', s, 60); // CacheService values are limited to 100 KB
@@ -240,6 +249,7 @@ function bootstrap_() {
 }
 
 function createOrder_(o, userToken) {
+  requireCustomer_(userToken);
   const name = clean_(o.name, 80);
   const phone = cleanPhone_(o.phone);
   if (name.length < 2) throw new Error('Please enter your name.');
@@ -285,6 +295,7 @@ function createOrder_(o, userToken) {
       emirate: clean_(o.emirate, 40), address: clean_(o.address, 300), notes: clean_(o.notes, 400),
       items: JSON.stringify(items), subtotal: subtotal, delivery: delivery, total: subtotal + delivery,
       payment: pickup ? 'Pay in store' : 'Cash on delivery',
+      extra: JSON.stringify(cleanExtra_(o.extra)),
     });
     bust_();
     cache.put(dupKey, '1', 20);
@@ -293,6 +304,8 @@ function createOrder_(o, userToken) {
 }
 
 function createRequest_(r, userToken) {
+  // Contact-form messages (type Enquiry) stay open to visitors; selling and trade-ins need a customer login.
+  if (r.type === 'Enquiry') rejectAdmin_(userToken); else requireCustomer_(userToken);
   const name = clean_(r.name, 80);
   const phone = cleanPhone_(r.phone);
   if (name.length < 2) throw new Error('Please enter your name.');
@@ -301,6 +314,7 @@ function createRequest_(r, userToken) {
   const cache = CacheService.getScriptCache();
   const dupKey = 'req_' + phone.replace(/\D/g, '');
   if (cache.get(dupKey)) throw new Error('We already received your request a moment ago. Please wait a few seconds.');
+  const photos = saveSellImages_(r.images, phone);
   return withLock_(function () {
     const id = 'RQ-' + Math.floor(100000 + Math.random() * 900000);
     const nowIso = new Date().toISOString();
@@ -310,10 +324,57 @@ function createRequest_(r, userToken) {
       name: name, phone: phone, device: clean_(r.device, 80), storage: clean_(r.storage, 20),
       condition: clean_(r.condition, 30), battery: clean_(r.battery, 5), expected: clean_(r.expected, 10),
       message: clean_(r.message, 600),
+      images: photos.join(String.fromCharCode(10)), extra: JSON.stringify(cleanExtra_(r.extra)),
     });
     cache.put(dupKey, '1', 20);
     return { id: id };
   });
+}
+
+/** Orders and sell requests need a valid customer login (not a guest, not an admin). */
+function requireCustomer_(token) {
+  if (!token) throw authErr_('Please log in to continue.');
+  const row = userRowFromToken_(token);
+  if (isAdminRow_(row)) throw new Error('Admin accounts cannot place orders or requests. Please use a customer account.');
+  return row;
+}
+
+/** Admin accounts only manage the shop – they cannot order, sell or send enquiries. */
+function rejectAdmin_(token) {
+  if (!token) return;
+  let row = null;
+  try { row = userRowFromToken_(token); } catch (e) { return; }
+  if (isAdminRow_(row)) throw new Error('Admin accounts cannot place orders or requests. Please use a customer account.');
+}
+
+/** Answers to admin-made form fields: a short list of { k: label, v: value }. */
+function cleanExtra_(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 15).map(function (x) {
+    return x && typeof x === 'object' ? { k: clean_(x.k, 80), v: clean_(x.v, 500) } : null;
+  }).filter(function (x) { return x && x.k && x.v; });
+}
+
+/** Saves the customer's device photos (data URLs) to Drive and returns their links. */
+function saveSellImages_(list, label) {
+  if (!Array.isArray(list) || !list.length) return [];
+  const cache = CacheService.getScriptCache();
+  const n = Math.min(list.length, 4);
+  const used = Number(cache.get('sellimg_n') || 0);
+  if (used + n > 40) throw new Error('Too many photo uploads right now. Please try again in a few minutes, or send the photos on WhatsApp.');
+  cache.put('sellimg_n', String(used + n), 600);
+  const urls = [];
+  list.slice(0, 4).forEach(function (d, i) {
+    const m = /^data:(image\/(jpeg|png|webp));base64,(.+)$/.exec(String(d || ''));
+    if (!m) throw new Error('One of the photos is not a supported image (use JPG, PNG or WEBP).');
+    const bytes = Utilities.base64Decode(m[3]);
+    if (bytes.length > 1024 * 1024) throw new Error('A photo is too large. Please use smaller photos.');
+    const ext = m[2] === 'jpeg' ? 'jpg' : m[2];
+    const file = getImageFolder_().createFile(Utilities.newBlob(bytes, m[1], 'sell-' + Date.now() + '-' + (i + 1) + '-' + String(label).replace(/\D/g, '').slice(-4) + '.' + ext));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    urls.push('https://lh3.googleusercontent.com/d/' + file.getId() + '=w1100');
+  });
+  return urls;
 }
 
 /* ============================================================
@@ -347,6 +408,7 @@ function adminData_() {
     requests: readTable_('Requests').map(toRequest_).sort(byNewest),
     users: readTable_('Users').map(toUser_).sort(byNewest),
     settings: getSettings_(),
+    config: getSiteConfig_(),
   };
 }
 
@@ -369,6 +431,8 @@ function saveProduct_(p) {
     badge: clean_(p.badge, 16),
     warranty: clean_(p.warranty, 120),
     description: clean_(p.description, 3000),
+    nameAr: clean_(p.nameAr, 120),
+    descriptionAr: clean_(p.descriptionAr, 3000),
     images: (p.images || []).map(normalizeImageUrl_).filter(Boolean).join('\n'),
     specs: (p.specs || []).filter(function (s) { return s && s.k && s.v; }).map(function (s) { return clean_(s.k, 60) + ': ' + clean_(s.v, 200); }).join('\n'),
     featured: p.featured === true || p.featured === 'true',
@@ -453,6 +517,53 @@ function saveSettings_(s) {
   });
   bust_();
   return getSettings_();
+}
+
+/* ---------- website content (banners, texts, FAQs, forms, theme) ---------- */
+
+function getSiteConfig_() {
+  const row = readTable_('Settings').filter(function (r) { return r.key === 'siteConfig'; })[0];
+  if (!row || !row.value) return null;
+  try {
+    const o = JSON.parse(String(row.value));
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+  } catch (e) { return null; }
+}
+
+/** Recursively cleans admin-supplied JSON: bounded size/depth, plain text only, links limited to / or https. */
+function cleanConfig_(v, key, depth) {
+  if (depth > 7) return null;
+  if (typeof v === 'string') {
+    if (key === 'image' || key === 'mobile') return /^(\/(?!\/)|https?:\/\/)/.test(v) ? clean_(v, 600, true) : '';
+    if (key === 'link') return /^(\/(?!\/)|https:\/\/)/.test(v) ? clean_(v, 600, true) : '';
+    return clean_(v, 1500, true);
+  }
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (typeof v === 'boolean') return v;
+  if (Array.isArray(v)) return v.slice(0, 60).map(function (x) { return cleanConfig_(x, key, depth + 1); });
+  if (v && typeof v === 'object') {
+    const out = {};
+    Object.keys(v).slice(0, 80).forEach(function (k) {
+      if (/^[\w\-]{1,40}$/.test(k)) out[k] = cleanConfig_(v[k], k, depth + 1);
+    });
+    return out;
+  }
+  return null;
+}
+
+function saveSiteConfig_(cfg) {
+  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid website settings.');
+  const out = {};
+  ['banners', 'promos', 'texts', 'faqs', 'forms', 'theme'].forEach(function (k) {
+    if (k in cfg) out[k] = cleanConfig_(cfg[k], k, 0);
+  });
+  const text = JSON.stringify(out);
+  if (text.length > 45000) throw new Error('The website settings are too large (limit 45,000 characters). Please shorten some texts.');
+  const row = readTable_('Settings').filter(function (r) { return r.key === 'siteConfig'; })[0];
+  if (row) updateCells_('Settings', row._row, { value: text });
+  else appendRow_('Settings', { key: 'siteConfig', value: text });
+  bust_();
+  return getSiteConfig_();
 }
 
 function uploadImage_(name, dataUrl) {
@@ -557,6 +668,8 @@ function toProduct_(r) {
     badge: String(r.badge || ''),
     warranty: String(r.warranty || ''),
     description: String(r.description || ''),
+    nameAr: String(r.nameAr || ''),
+    descriptionAr: String(r.descriptionAr || ''),
     images: String(r.images || '').split(/[\s|,]+/).map(normalizeImageUrl_).filter(Boolean),
     specs: String(r.specs || '').split(/\n|\|/).map(function (line) {
       const i = line.indexOf(':');
@@ -579,6 +692,7 @@ function toOrder_(r) {
     method: String(r.method || ''), emirate: String(r.emirate || ''), address: String(r.address || ''), notes: String(r.notes || ''),
     items: items, subtotal: toNum_(r.subtotal), delivery: toNum_(r.delivery), total: toNum_(r.total), payment: String(r.payment || ''),
     userId: String(r.userId || ''), history: parseHistory_(r.history), trackingNote: String(r.trackingNote || ''),
+    extra: parseJsonList_(r.extra),
   };
 }
 
@@ -589,10 +703,15 @@ function toRequest_(r) {
     condition: String(r.condition || ''), battery: String(r.battery || ''), expected: String(r.expected || ''), message: String(r.message || ''),
     userId: String(r.userId || ''), quoteAmount: toNum_(r.quoteAmount), quoteNote: String(r.quoteNote || ''),
     quoteExpires: iso_(r.quoteExpires), quotedAt: iso_(r.quotedAt), response: String(r.response || ''), history: parseHistory_(r.history),
+    images: String(r.images || '').split(/[\s|,]+/).map(normalizeImageUrl_).filter(Boolean), extra: parseJsonList_(r.extra),
   };
 }
 
 /* ---------- misc helpers ---------- */
+
+function parseJsonList_(v) {
+  try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
 
 /** Turns Google Drive share links into embeddable image links; leaves other URLs alone. */
 function normalizeImageUrl_(u) {
@@ -649,8 +768,8 @@ function getImageFolder_() {
  *  CUSTOMER ACCOUNTS  (signup · login · profile · tracking · quotes)
  * ============================================================ */
 
-function authErr_() {
-  const e = new Error('Please log in again.');
+function authErr_(msg) {
+  const e = new Error(msg || 'Please log in again.');
   e.code = 'AUTH';
   return e;
 }

@@ -120,6 +120,7 @@ export function OrdersAdmin() {
                   <p className="text-ink-600">{o.phone}{o.email ? ` · ${o.email}` : ''}</p>
                   <p className="flex gap-2 text-ink-600"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />{[o.emirate, o.address].filter(Boolean).join(' – ')}</p>
                   {o.notes && <p className="rounded-lg bg-bolt/15 p-2.5 text-xs font-semibold">Note: {o.notes}</p>}
+                  {(o.extra || []).map((x, i) => <Line key={i} k={x.k} v={x.v} />)}
                   <Contact phone={o.phone} text={`Hello ${o.name}, this is BARQ regarding your order ${o.id}.`} />
                   <NoteEditor key={o.id + o.trackingNote} value={o.trackingNote || ''} onSave={(n) => L.saveNote(o, n)} />
                 </div>
@@ -172,9 +173,13 @@ export function RequestsAdmin() {
                   {r.battery && <Line k="Battery" v={`${r.battery}%`} />}
                   {r.expected && <Line k="Expected price" v={money(r.expected)} />}
                   {r.message && <p className="rounded-lg bg-ink-50 p-2.5 text-xs text-ink-700">{r.message}</p>}
+                  {(r.extra || []).map((x, i) => <Line key={i} k={x.k} v={x.v} />)}
+                  {(r.images || []).length > 0 && (
+                    <div className="flex flex-wrap gap-2 pt-1">{r.images.map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer" title="Open photo"><img src={u} alt="Device photo" className="h-16 w-16 rounded-lg border border-ink-200 object-cover" /></a>)}</div>
+                  )}
                   {r.quoteAmount > 0 && (
                     <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs">
-                      <p className="flex justify-between text-sm font-extrabold text-violet-800"><span>Quote sent</span><span>{money(r.quoteAmount)}</span></p>
+                      <p className="flex justify-between text-sm font-extrabold text-violet-800"><span>Estimate sent</span><span>{money(r.quoteAmount)}</span></p>
                       <p className="mt-1 text-violet-700">Valid until {fmtDate(r.quoteExpires)}{r.response ? ` · Customer ${r.response.toLowerCase()}` : ' · awaiting reply'}</p>
                       {r.quoteNote && <p className="mt-1 text-violet-700">“{r.quoteNote}”</p>}
                     </div>
@@ -182,7 +187,7 @@ export function RequestsAdmin() {
                   {r.type !== 'Enquiry' && !['Completed', 'Rejected'].includes(r.status) && (
                     <button onClick={() => setQuoting(r)} className="btn-dark btn-sm mt-1"><BadgeDollarSign className="h-4 w-4" /> {r.quoteAmount > 0 ? 'Send new quote' : 'Send quote'}</button>
                   )}
-                  {r.userId && <p className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700"><UserRound className="h-3 w-3" /> Customer has an account – quote appears in their profile</p>}
+                  {r.userId && <p className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700"><UserRound className="h-3 w-3" /> Customer has an account – the estimate appears in their profile</p>}
                 </div>
               </div>
               <div className="flex justify-end border-t border-ink-100 px-4 py-2">
