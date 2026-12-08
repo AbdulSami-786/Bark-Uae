@@ -2,7 +2,7 @@
 // NOTE: passwords here are only lightly obscured – this is demo data in your own browser.
 import { SEED_PRODUCTS, SEED_SETTINGS } from '../data/seed'
 import { DEFAULT_SETTINGS } from './config'
-import { DEFAULT_CITIES } from './siteConfig'
+import { DEFAULT_CITIES, DEFAULT_SLOTS } from './siteConfig'
 
 const KEY = 'barq_demo_db_v2'
 export const DEMO_ADMIN = { email: 'admin@barq.ae', password: 'admin123' }
@@ -176,7 +176,15 @@ export async function demoCall(action, p = {}) {
           const L = p.location || {}
           const c = String(L.city || '').trim()
           if (!cities.some((x) => x.en === c || x.ar === c)) throw fail('Please choose your city from the list.')
-          const loc = { city: c, street: String(L.street || '').trim().slice(0, 80), address: String(L.address || '').trim().slice(0, 160), plot: String(L.plot || '').trim().slice(0, 30), floor: String(L.floor || '').trim().slice(0, 20) }
+          const slots = Array.isArray(db.config?.slots) ? db.config.slots : DEFAULT_SLOTS
+          const maxDays = Math.min(30, Math.max(1, Math.floor(Number(db.config?.visitDays)) || 7))
+          const today = new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10)
+          const last = new Date(Date.now() + 4 * 3600000 + maxDays * 86400000).toISOString().slice(0, 10)
+          const date = String(L.date || '')
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > last) throw fail('Please choose a visit day from the list.')
+          const slot = String(L.slot || '').trim()
+          if (slots.length && !slots.some((x) => x.en === slot || x.ar === slot)) throw fail('Please choose a time slot from the list.')
+          const loc = { city: c, street: String(L.street || '').trim().slice(0, 80), address: String(L.address || '').trim().slice(0, 160), plot: String(L.plot || '').trim().slice(0, 30), floor: String(L.floor || '').trim().slice(0, 20), date, slot }
           if (loc.street.length < 2 || loc.address.length < 4 || !loc.plot) throw fail('Please fill in your street, address and plot number.')
           r.location = loc
           note += ' – home visit'

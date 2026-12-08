@@ -50,6 +50,7 @@ const REQUEST_STATUSES = ['New', 'Contacted', 'Quoted', 'Accepted', 'Declined', 
 const USER_TOKEN_DAYS = 30;
 const PW_ROUNDS = 150;
 const DEFAULT_CITIES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah', 'Al Ain'];
+const DEFAULT_SLOTS = ['10:00 AM – 12:00 PM', '12:00 PM – 2:00 PM', '2:00 PM – 4:00 PM', '4:00 PM – 6:00 PM', '6:00 PM – 8:00 PM'];
 const IMAGE_FOLDER_NAME = 'BARQ Product Images';
 
 /* ============================================================
@@ -555,7 +556,7 @@ function cleanConfig_(v, key, depth) {
 function saveSiteConfig_(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid website settings.');
   const out = {};
-  ['banners', 'promos', 'texts', 'faqs', 'forms', 'cities', 'theme'].forEach(function (k) {
+  ['banners', 'promos', 'texts', 'faqs', 'forms', 'cities', 'slots', 'visitDays', 'theme'].forEach(function (k) {
     if (k in cfg) out[k] = cleanConfig_(cfg[k], k, 0);
   });
   const text = JSON.stringify(out);
@@ -715,14 +716,17 @@ function parseJsonObj_(v) {
   try { const o = JSON.parse(v || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; }
 }
 
-/** City names the admin allows for home visits (Website ▸ Cities). Falls back to the UAE defaults. */
-function allowedCities_() {
+/** City names the admin allows for home visits (Website ▸ Home visits). Falls back to the UAE defaults. */
+function allowedCities_() { return allowedList_('cities', DEFAULT_CITIES); }
+function allowedSlots_() { return allowedList_('slots', DEFAULT_SLOTS); }
+
+function allowedList_(key, fallback) {
   const cfg = getSiteConfig_();
-  if (cfg && Array.isArray(cfg.cities)) {
-    return cfg.cities.map(function (c) { return c && typeof c === 'object' ? [String(c.en || '').trim(), String(c.ar || '').trim()] : []; })
+  if (cfg && Array.isArray(cfg[key])) {
+    return cfg[key].map(function (c) { return c && typeof c === 'object' ? [String(c.en || '').trim(), String(c.ar || '').trim()] : []; })
       .reduce(function (a, p) { return a.concat(p); }, []).filter(Boolean);
   }
-  return DEFAULT_CITIES;
+  return fallback;
 }
 
 function parseJsonList_(v) {
@@ -1015,7 +1019,17 @@ function respondQuote_(b) {
       const l = b.location || {};
       const city = clean_(l.city, 40);
       if (allowedCities_().indexOf(city) === -1) throw new Error('Please choose your city from the list.');
-      const loc = { city: city, street: clean_(l.street, 80), address: clean_(l.address, 160), plot: clean_(l.plot, 30), floor: clean_(l.floor, 20) };
+      const cfg = getSiteConfig_();
+      const maxDays = Math.min(30, Math.max(1, Math.floor(Number(cfg && cfg.visitDays)) || 7));
+      const uae = Date.now() + 4 * 3600000; // UAE time (UTC+4)
+      const today = new Date(uae).toISOString().slice(0, 10);
+      const last = new Date(uae + maxDays * 86400000).toISOString().slice(0, 10);
+      const date = String(l.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > last) throw new Error('Please choose a visit day from the list.');
+      const slot = clean_(l.slot, 40);
+      const slots = allowedSlots_();
+      if (slots.length && slots.indexOf(slot) === -1) throw new Error('Please choose a time slot from the list.');
+      const loc = { city: city, street: clean_(l.street, 80), address: clean_(l.address, 160), plot: clean_(l.plot, 30), floor: clean_(l.floor, 20), date: date, slot: slots.length ? slot : '' };
       if (loc.street.length < 2 || loc.address.length < 4 || !loc.plot) throw new Error('Please fill in your street, address and plot number.');
       location = JSON.stringify(loc);
       note += ' – home visit';

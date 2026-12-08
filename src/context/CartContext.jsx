@@ -47,23 +47,27 @@ export function CartProvider({ children }) {
     [lines, products],
   )
 
+  /** Adds up to the stock that is really left (counting what is already in the cart). Returns how many were added. */
   const add = useCallback(
     (product, qty = 1, openDrawer = true) => {
-      const max = Number(product.stock) || 0
-      if (max <= 0) return
-      setLines((prev) => {
-        const found = prev.find((l) => l.id === product.id)
-        if (found) return prev.map((l) => (l.id === product.id ? { ...l, qty: Math.min(max, l.qty + qty) } : l))
-        return [...prev, { id: product.id, qty: Math.min(max, qty) }]
-      })
-      if (openDrawer) setOpen(true)
-      else setToast({ name: product.nameAr && document.documentElement.lang === 'ar' ? product.nameAr : product.name })
+      const max = Math.floor(Number(product.stock)) || 0
+      const have = lines.find((l) => l.id === product.id)?.qty || 0
+      const room = Math.max(0, max - have)
+      const n = Math.min(Math.max(1, Math.floor(Number(qty)) || 1), room)
+      if (max <= 0) return 0
+      if (n > 0) setLines((prev) => (prev.some((l) => l.id === product.id) ? prev.map((l) => (l.id === product.id ? { ...l, qty: l.qty + n } : l)) : [...prev, { id: product.id, qty: n }]))
+      const name = product.nameAr && document.documentElement.lang === 'ar' ? product.nameAr : product.name
+      if (n < qty) setToast({ name, note: { added: n, max } }) // asked for more than is in stock
+      else if (openDrawer) setOpen(true)
+      else setToast({ name })
+      if (openDrawer && n > 0) setOpen(true)
+      return n
     },
-    [],
+    [lines],
   )
 
   const setQty = useCallback((id, qty) => {
-    setLines((prev) => (qty <= 0 ? prev.filter((l) => l.id !== id) : prev.map((l) => (l.id === id ? { ...l, qty } : l))))
+    setLines((prev) => (qty <= 0 ? prev.filter((l) => l.id !== id) : prev.map((l) => (l.id === id ? { ...l, qty: Math.floor(qty) } : l))))
   }, [])
   const remove = useCallback((id) => setLines((prev) => prev.filter((l) => l.id !== id)), [])
   const clear = useCallback(() => setLines([]), [])

@@ -162,8 +162,13 @@ export const DEFAULT_CITIES = [
   { en: 'Umm Al Quwain', ar: 'أم القيوين' }, { en: 'Ras Al Khaimah', ar: 'رأس الخيمة' }, { en: 'Fujairah', ar: 'الفجيرة' }, { en: 'Al Ain', ar: 'العين' },
 ]
 
-function mergeCities(list) {
-  if (!Array.isArray(list)) return DEFAULT_CITIES
+export const DEFAULT_SLOTS = [
+  { en: '10:00 AM – 12:00 PM', ar: '10:00 ص – 12:00 م' }, { en: '12:00 PM – 2:00 PM', ar: '12:00 م – 2:00 م' }, { en: '2:00 PM – 4:00 PM', ar: '2:00 م – 4:00 م' },
+  { en: '4:00 PM – 6:00 PM', ar: '4:00 م – 6:00 م' }, { en: '6:00 PM – 8:00 PM', ar: '6:00 م – 8:00 م' },
+]
+
+function mergeCities(list, fallback = DEFAULT_CITIES) {
+  if (!Array.isArray(list)) return fallback
   const seen = new Set()
   return list
     .map((c) => ({ en: str(obj(c).en).trim(), ar: str(obj(c).ar).trim() }))
@@ -186,6 +191,8 @@ export function mergeConfig(raw) {
       contact: mergeFields(forms.contact, FORM_DEFAULTS.contact),
     },
     cities: mergeCities(c.cities),
+    slots: mergeCities(c.slots, DEFAULT_SLOTS),
+    visitDays: Math.min(30, Math.max(1, Math.floor(Number(c.visitDays)) || 7)),
     theme: THEMES[c.theme] ? c.theme : 'barq',
   }
 }

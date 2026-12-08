@@ -8,7 +8,7 @@ import { fmtDate, money, waLink } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { useSite } from '../lib/useSite'
 import ShopVisit from './ShopVisit'
-import HandoverChoice from './HomeVisitForm'
+import HandoverChoice, { fmtVisitDay } from './HomeVisitForm'
 
 /* ---------------- order tracking ---------------- */
 
@@ -131,12 +131,19 @@ export function OrderCard({ order, defaultOpen = false }) {
 /** One-line address from the saved home-visit location. */
 export function LocationText({ loc }) {
   const { t } = useT()
-  const { config, L } = useSite()
+  const { config, L, lang } = useSite()
   const city = config.cities.find((c) => c.en === loc.city || c.ar === loc.city)
   const parts = [
     loc.plot && `${t('Plot / building no.')} ${loc.plot}`, loc.floor && `${t('Floor')} ${loc.floor}`, loc.street, loc.address, city ? L(city) : loc.city,
   ].filter(Boolean)
   return parts.join(', ')
+}
+
+/** "Tuesday 9 Dec · 2:00 PM – 4:00 PM" for the booked home visit. */
+export function VisitWhen({ loc }) {
+  const { config, L, lang } = useSite()
+  const slot = config.slots.find((x) => x.en === loc.slot || x.ar === loc.slot)
+  return [fmtVisitDay(loc.date, lang), slot ? L(slot) : loc.slot].filter(Boolean).join(' · ')
 }
 
 
@@ -194,6 +201,7 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
               <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Our team will visit you at home, inspect the phone and pay you the final price according to its physical condition. We will call you to arrange the time.', { amount: money(r.quoteAmount) })}</p>
               <div className="rounded-2xl border border-bolt/50 bg-amber-50/60 p-5">
                 <h3 className="flex items-center gap-2 font-extrabold"><Home className="h-4 w-4 text-brand-600" /> {t('Your visit address')}</h3>
+                {r.location.date && <p className="mt-2 flex items-center gap-2 text-sm font-extrabold text-ink-900"><Clock className="h-4 w-4 text-brand-600" /> <VisitWhen loc={r.location} /></p>}
                 <p className="mt-2 text-sm leading-relaxed text-ink-700"><LocationText loc={r.location} /></p>
               </div>
             </>

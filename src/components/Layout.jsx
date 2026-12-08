@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Search, ShoppingBag, Menu, X, Phone, MessageCircle, MapPin, Clock, Mail, Minus, Plus, Trash2,
+  Search, ShoppingBag, Menu, X, Phone, MessageCircle, MapPin, Clock, Mail, AlertCircle, Trash2,
   Repeat, Check, Zap, UserRound, Languages,
 } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
@@ -9,6 +9,7 @@ import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { deliveryFor, money, telLink, waLink } from '../lib/format'
 import { CategoryIcon, FacebookIcon, InstagramIcon, ProductImage } from './ui'
+import QtyInput from './QtyInput'
 import { useT } from '../lib/i18n'
 import { useSite } from '../lib/useSite'
 
@@ -293,11 +294,7 @@ function CartDrawer() {
                     <Link to={`/product/${p.id}`} onClick={() => setOpen(false)} className="line-clamp-2 text-sm font-bold leading-snug hover:text-brand-600">{P(p, 'name')}</Link>
                     <p className="mt-0.5 text-xs text-ink-500">{[p.storage, p.color, p.condition && t(p.condition)].filter(Boolean).join(' · ')}</p>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <div className="flex items-center rounded-lg border border-ink-200">
-                        <button onClick={() => setQty(p.id, qty - 1)} className="grid h-8 w-8 place-items-center hover:bg-ink-50" aria-label={t('Decrease quantity of {name}', { name: P(p, 'name') })}><Minus className="h-3.5 w-3.5" /></button>
-                        <span className="w-7 text-center text-sm font-bold">{qty}</span>
-                        <button onClick={() => setQty(p.id, Math.min(Number(p.stock), qty + 1))} disabled={qty >= Number(p.stock)} className="grid h-8 w-8 place-items-center hover:bg-ink-50 disabled:opacity-30" aria-label={t('Increase quantity of {name}', { name: P(p, 'name') })}><Plus className="h-3.5 w-3.5" /></button>
-                      </div>
+                      <QtyInput size="sm" value={qty} max={Number(p.stock)} onChange={(n) => setQty(p.id, n)} label={` ${P(p, 'name')}`} />
                       <span className="whitespace-nowrap text-sm font-extrabold">{money(p.price * qty)}</span>
                     </div>
                   </div>
@@ -406,7 +403,10 @@ function Toast() {
   return (
     <div className="fixed inset-x-0 bottom-20 z-[70] flex justify-center px-4">
       <div className="fade-up flex items-center gap-2 rounded-xl bg-ink-900 px-4 py-3 text-sm font-semibold text-white shadow-2xl">
-        <Check className="h-4 w-4 text-bolt" /> {t('{name} added to cart', { name: toast.name })}
+        {toast.note ? <AlertCircle className="h-4 w-4 shrink-0 text-bolt" /> : <Check className="h-4 w-4 text-bolt" />}{' '}
+        {toast.note
+          ? (toast.note.added > 0 ? t('Only {max} available – we added {added} to your cart', toast.note) : t('You already have all {max} available in your cart', toast.note))
+          : t('{name} added to cart', { name: toast.name })}
       </div>
     </div>
   )

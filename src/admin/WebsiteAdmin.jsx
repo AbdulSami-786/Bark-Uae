@@ -12,7 +12,7 @@ const SECTIONS = [
   ['texts', 'Website texts'],
   ['faqs', 'FAQ'],
   ['forms', 'Forms (order · sell · contact)'],
-  ['cities', 'Cities (home visits)'],
+  ['cities', 'Home visits'],
   ['look', 'Colour theme'],
 ]
 const move = (list, i, d) => {
@@ -71,7 +71,27 @@ export default function WebsiteAdmin() {
       )}
       {section === 'texts' && <TextsEditor texts={cfg.texts} onChange={(texts) => patch({ texts })} />}
       {section === 'faqs' && <FaqEditor list={cfg.faqs} onChange={(faqs) => patch({ faqs })} />}
-      {section === 'cities' && <CitiesEditor list={cfg.cities} onChange={(cities) => patch({ cities })} />}
+      {section === 'cities' && (
+        <div className="space-y-6">
+          <ListEditor
+            title="Cities for home visits"
+            intro="When a customer accepts an estimate and wants your team to come to their door, they choose their city from this list. Add the cities you serve and delete the ones you do not. If the list is empty, the home-visit option is hidden and customers can only visit your shop."
+            noun="city" list={cfg.cities} onChange={(cities) => patch({ cities })} phEn="e.g. Dubai" phAr="مثال: دبي"
+            emptyNote="No cities – the home-visit option is hidden on the website. Add at least one city to turn it on."
+          />
+          <ListEditor
+            title="Available time slots"
+            intro="The customer picks one of these time slots for the visit. Add or delete slots to match when your team is free. If the list is empty, customers only choose a day."
+            noun="time slot" list={cfg.slots} onChange={(slots) => patch({ slots })} phEn="e.g. 2:00 PM – 4:00 PM" phAr="مثال: 2:00 م – 4:00 م"
+            emptyNote="No time slots – customers will only choose a day."
+          />
+          <section className="card p-5 sm:p-6">
+            <h2 className="text-lg font-extrabold">Days customers can book</h2>
+            <p className="mt-1 text-sm text-ink-500">How many days ahead (starting today) a customer can choose for the home visit.</p>
+            <label className="mt-4 flex items-center gap-3"><input type="number" min={1} max={30} className="input !w-28" value={cfg.visitDays} onChange={(e) => patch({ visitDays: Math.min(30, Math.max(1, Math.floor(Number(e.target.value)) || 1)) })} /><span className="text-sm font-semibold text-ink-600">days (1–30)</span></label>
+          </section>
+        </div>
+      )}
       {section === 'forms' && <FormsEditor forms={cfg.forms} onChange={(forms) => patch({ forms })} />}
       {section === 'look' && (
         <section className="card p-5 sm:p-6">
@@ -241,15 +261,15 @@ function FaqEditor({ list, onChange }) {
 
 /* ----------------------------------------------------------------- cities */
 
-function CitiesEditor({ list, onChange }) {
+function ListEditor({ title, intro, noun, list, onChange, phEn, phAr, emptyNote }) {
   const [en, setEn] = useState('')
   const [ar, setAr] = useState('')
   const [err, setErr] = useState('')
   const add = (e) => {
     e.preventDefault()
     const name = en.trim() || ar.trim()
-    if (!name) return setErr('Type the city name first.')
-    if (list.some((c) => (c.en || c.ar).toLowerCase() === name.toLowerCase())) return setErr('This city is already in the list.')
+    if (!name) return setErr(`Type the ${noun} first.`)
+    if (list.some((c) => (c.en || c.ar).toLowerCase() === name.toLowerCase())) return setErr(`This ${noun} is already in the list.`)
     onChange([...list, { en: en.trim(), ar: ar.trim() }])
     setEn('')
     setAr('')
@@ -258,25 +278,25 @@ function CitiesEditor({ list, onChange }) {
   const set = (i, p) => onChange(list.map((c, k) => (k === i ? { ...c, ...p } : c)))
   return (
     <section className="card p-5 sm:p-6">
-      <h2 className="text-lg font-extrabold">Cities for home visits</h2>
-      <p className="mt-1 text-sm text-ink-500">When a customer accepts an estimate and wants your team to come to their door, they choose their city from this list. Add the cities you serve and delete the ones you do not. If the list is empty, the home-visit option is hidden and customers can only visit your shop.</p>
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      <p className="mt-1 text-sm text-ink-500">{intro}</p>
       <form onSubmit={add} className="mt-5 grid gap-3 rounded-2xl border border-ink-200 bg-ink-50/60 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="block"><span className="label">City (English)</span><input className="input" value={en} onChange={(e) => setEn(e.target.value)} placeholder="e.g. Dubai" maxLength={40} /></label>
-        <label className="block"><span className="label">City (Arabic)</span><input className="input" dir="rtl" value={ar} onChange={(e) => setAr(e.target.value)} placeholder="مثال: دبي" maxLength={40} /></label>
-        <button className="btn-dark"><Plus className="h-4 w-4" /> Add city</button>
+        <label className="block"><span className="label">Name (English)</span><input className="input" value={en} onChange={(e) => setEn(e.target.value)} placeholder={phEn} maxLength={40} /></label>
+        <label className="block"><span className="label">Name (Arabic)</span><input className="input" dir="rtl" value={ar} onChange={(e) => setAr(e.target.value)} placeholder={phAr} maxLength={40} /></label>
+        <button className="btn-dark"><Plus className="h-4 w-4" /> Add {noun}</button>
         {err && <p role="alert" className="text-sm font-semibold text-red-600 sm:col-span-3">{err}</p>}
       </form>
       <ul className="mt-5 grid gap-2 sm:grid-cols-2">
         {list.map((c, i) => (
           <li key={i} className="flex items-center gap-2 rounded-xl border border-ink-200 p-2.5">
-            <input className="input !py-2" value={c.en} onChange={(e) => set(i, { en: e.target.value })} placeholder="English" aria-label="City in English" maxLength={40} />
-            <input className="input !py-2" dir="rtl" value={c.ar} onChange={(e) => set(i, { ar: e.target.value })} placeholder="العربية" aria-label="City in Arabic" maxLength={40} />
+            <input className="input !py-2" value={c.en} onChange={(e) => set(i, { en: e.target.value })} placeholder="English" aria-label={`${noun} in English`} maxLength={40} />
+            <input className="input !py-2" dir="rtl" value={c.ar} onChange={(e) => set(i, { ar: e.target.value })} placeholder="العربية" aria-label={`${noun} in Arabic`} maxLength={40} />
             <button type="button" onClick={() => onChange(list.filter((_, k) => k !== i))} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-red-600 hover:bg-red-50" aria-label={`Delete ${c.en || c.ar}`}><Trash2 className="h-4 w-4" /></button>
           </li>
         ))}
       </ul>
-      {list.length === 0 && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">No cities – the home-visit option is hidden on the website. Add at least one city to turn it on.</p>}
-      <p className="mt-4 text-xs text-ink-500">Press <b>Save website changes</b> below after adding or deleting. Requests that already have an address are not affected.</p>
+      {list.length === 0 && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">{emptyNote}</p>}
+      <p className="mt-4 text-xs text-ink-500">Press <b>Save website changes</b> below after adding or deleting. Requests that are already booked are not affected.</p>
     </section>
   )
 }

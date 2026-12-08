@@ -4,13 +4,33 @@ import { Field, Spinner } from './ui'
 import { useT } from '../lib/i18n'
 import { useSite } from '../lib/useSite'
 
-export const emptyLocation = { city: '', street: '', address: '', plot: '', floor: '' }
+export const emptyLocation = { city: '', street: '', address: '', plot: '', floor: '', date: '', slot: '' }
+
+/** The next `n` days (starting today, UAE time) as { value: 'YYYY-MM-DD', label }. */
+export function visitDays(n, lang) {
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const d = new Date(Date.now() + i * 86400000)
+    const value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+    const label = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(d)
+    out.push({ value, label })
+  }
+  return out
+}
+
+/** Pretty "Tuesday 9 Dec" for a stored YYYY-MM-DD. */
+export function fmtVisitDay(value, lang) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return ''
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(`${value}T12:00:00+04:00`))
+}
 
 /** Stored city value for an {en, ar} entry (English name, or Arabic when no English one). */
 export const cityValue = (c) => (c.en || c.ar || '').trim()
 
-export function validateLocation(loc, t) {
+export function validateLocation(loc, t, needSlot = true) {
   const er = {}
+  if (!loc.date) er.date = t('Please choose a day')
+  if (needSlot && !loc.slot) er.slot = t('Please choose a time slot')
   if (!loc.city) er.city = t('Please choose your city')
   if ((loc.street || '').trim().length < 2) er.street = t('Please enter your street')
   if ((loc.address || '').trim().length < 4) er.address = t('Please enter your full address')
@@ -21,8 +41,10 @@ export function validateLocation(loc, t) {
 /** "How do you want to complete the sale?" – shown after the customer likes the estimate. */
 export default function HandoverChoice({ onChoose, busy }) {
   const { t } = useT()
-  const { config, L, txt } = useSite()
+  const { config, L, txt, lang } = useSite()
   const cities = config.cities
+  const slots = config.slots
+  const days = visitDays(config.visitDays, lang)
   const [step, setStep] = useState('choose') // choose | home
   const [loc, setLoc] = useState(emptyLocation)
   const [er, setEr] = useState({})
@@ -30,7 +52,7 @@ export default function HandoverChoice({ onChoose, busy }) {
 
   const sendHome = (e) => {
     e.preventDefault()
-    const errs = validateLocation(loc, t)
+    const errs = validateLocation(loc, t, slots.length > 0)
     setEr(errs)
     if (Object.keys(errs).length) return
     onChoose('Accepted', { handover: 'home', location: loc })
@@ -51,6 +73,20 @@ export default function HandoverChoice({ onChoose, busy }) {
           </Field>
           <Field label={t('Street')} error={er.street}><input className="input" value={loc.street} onChange={(e) => set('street', e.target.value)} maxLength={80} autoComplete="address-line1" /></Field>
           <div className="sm:col-span-2"><Field label={t('Address (building, area, landmark)')} error={er.address}><input className="input" value={loc.address} onChange={(e) => set('address', e.target.value)} maxLength={160} autoComplete="address-line2" /></Field></div>
+          <Field label={t('Visit day')} error={er.date}>
+            <select className="input" value={loc.date} onChange={(e) => set('date', e.target.value)}>
+              <option value="">{t('Select day')}</option>
+              {days.map((d, i) => <option key={d.value} value={d.value}>{i === 0 ? `${t('Today')} · ` : i === 1 ? `${t('Tomorrow')} · ` : ''}{d.label}</option>)}
+            </select>
+          </Field>
+          {slots.length > 0 && (
+            <Field label={t('Time slot')} error={er.slot}>
+              <select className="input" value={loc.slot} onChange={(e) => set('slot', e.target.value)}>
+                <option value="">{t('Select time')}</option>
+                {slots.map((x) => <option key={cityValue(x)} value={cityValue(x)}>{L(x)}</option>)}
+              </select>
+            </Field>
+          )}
           <Field label={t('Plot / building no.')} error={er.plot}><input className="input" value={loc.plot} onChange={(e) => set('plot', e.target.value)} maxLength={30} /></Field>
           <Field label={t('Floor')} hint={t('Optional – leave empty for a villa or house')}><input className="input" value={loc.floor} onChange={(e) => set('floor', e.target.value)} maxLength={20} /></Field>
         </div>

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, MessageCircle, Truck, ShieldCheck, Repeat, Check, ChevronRight, Zap, Share2 } from 'lucide-react'
+import { ShoppingBag, MessageCircle, Truck, ShieldCheck, Repeat, Check, ChevronRight, Zap, Share2 } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { useCart } from '../context/CartContext'
 import { ConditionBadge, Empty, ProductImage, SectionHead } from '../components/ui'
 import ProductCard from '../components/ProductCard'
+import QtyInput from '../components/QtyInput'
 import { colorSwatch, discountPct, money, waLink } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { useSite } from '../lib/useSite'
@@ -12,7 +13,7 @@ import { useSite } from '../lib/useSite'
 export default function Product() {
   const { id } = useParams()
   const { products, settings, loading } = useStore()
-  const { add } = useCart()
+  const { add, items: cartItems } = useCart()
   const { t } = useT()
   const { P, S } = useSite()
   const p = products.find((x) => x.id === id)
@@ -45,6 +46,7 @@ export default function Product() {
   }
 
   const stock = Number(p.stock) || 0
+  const inCart = cartItems.find((x) => x.product.id === p.id)?.qty || 0
   const off = discountPct(p)
   const images = p.images?.length ? p.images : [null]
   const sw = colorSwatch(p.color)
@@ -119,13 +121,10 @@ export default function Product() {
           {P(p, 'description') && <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-ink-600 sm:text-base">{P(p, 'description')}</p>}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-xl border border-ink-200 bg-white">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-12 w-11 place-items-center hover:bg-ink-50" aria-label={t('Decrease quantity')}><Minus className="h-4 w-4" /></button>
-              <span className="w-8 text-center font-bold">{qty}</span>
-              <button onClick={() => setQty((q) => Math.min(stock, q + 1))} disabled={qty >= stock} className="grid h-12 w-11 place-items-center hover:bg-ink-50 disabled:opacity-30" aria-label={t('Increase quantity')}><Plus className="h-4 w-4" /></button>
-            </div>
+            {stock > 0 && <QtyInput value={Math.min(qty, stock)} max={stock} onChange={setQty} />}
             <button onClick={() => add(p, qty)} disabled={stock <= 0} className="btn-bolt h-12 min-w-[10rem] flex-1 text-base"><ShoppingBag className="h-5 w-5" /> {t('Add to cart')}</button>
           </div>
+          {inCart > 0 && stock > 0 && <p className="mt-2 text-xs font-bold text-ink-500">{inCart >= stock ? t('You already have all {max} available in your cart', { max: stock }) : t('{n} already in your cart', { n: inCart })}</p>}
           <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
             <a href={wa} target="_blank" rel="noreferrer" className="btn-wa h-12"><MessageCircle className="h-5 w-5" /> {t('Order on WhatsApp')}</a>
             <button onClick={share} className="btn-outline h-12">{copied ? <><Check className="h-4 w-4" /> {t('Link copied')}</> : <><Share2 className="h-4 w-4" /> {t('Share')}</>}</button>

@@ -204,6 +204,8 @@ export function RequestsAdmin() {
   )
 }
 
+const fmtDay = (v) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${v}T12:00:00+04:00`))
+
 function Handover({ r }) {
   if (r.handover === 'home' && r.location) {
     const l = r.location
@@ -211,6 +213,7 @@ function Handover({ r }) {
       <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-800"><Home className="h-4 w-4" /> Home visit – inspect and pay at the customer's door</p>
         <dl className="mt-2 space-y-0.5 text-emerald-900">
+          {l.date ? <Line k="Visit day" v={fmtDay(l.date)} /> : null}{l.slot ? <Line k="Time slot" v={l.slot} /> : null}
           <Line k="City" v={l.city} /><Line k="Street" v={l.street} /><Line k="Address" v={l.address} /><Line k="Plot / building no." v={l.plot} />{l.floor ? <Line k="Floor" v={l.floor} /> : null}
         </dl>
         <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.street, l.address, l.city, 'UAE'].filter(Boolean).join(', '))}`} target="_blank" rel="noreferrer" className="btn-dark btn-sm mt-2"><ExternalLink className="h-3.5 w-3.5" /> Open in Google Maps</a>
