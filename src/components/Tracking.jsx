@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Check, Clock, Truck, PackageCheck, Store, XCircle, ChevronDown, MessageCircle, MapPin, BadgeDollarSign, ThumbsUp, ThumbsDown, Hourglass, FileText,
+  Check, Clock, Truck, PackageCheck, Store, XCircle, ChevronDown, MessageCircle, MapPin, Home, BadgeDollarSign, ThumbsUp, ThumbsDown, Hourglass, FileText,
 } from 'lucide-react'
 import { ProductImage, Spinner } from './ui'
 import { useStore } from '../context/StoreContext'
@@ -8,6 +8,7 @@ import { fmtDate, money, waLink } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { useSite } from '../lib/useSite'
 import ShopVisit from './ShopVisit'
+import HandoverChoice from './HomeVisitForm'
 
 /* ---------------- order tracking ---------------- */
 
@@ -127,6 +128,18 @@ export function OrderCard({ order, defaultOpen = false }) {
 
 /* ---------------- sell / trade-in quotes ---------------- */
 
+/** One-line address from the saved home-visit location. */
+export function LocationText({ loc }) {
+  const { t } = useT()
+  const { config, L } = useSite()
+  const city = config.cities.find((c) => c.en === loc.city || c.ar === loc.city)
+  const parts = [
+    loc.plot && `${t('Plot / building no.')} ${loc.plot}`, loc.floor && `${t('Floor')} ${loc.floor}`, loc.street, loc.address, city ? L(city) : loc.city,
+  ].filter(Boolean)
+  return parts.join(', ')
+}
+
+
 export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
   const { settings } = useStore()
   const { t } = useT()
@@ -137,11 +150,11 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
   const hasQuote = Number(r.quoteAmount) > 0
   const isEnquiry = r.type === 'Enquiry'
 
-  const respond = async (resp) => {
+  const respond = async (resp, extra) => {
     setBusy(resp)
     setErr('')
     try {
-      await onRespond(r, resp)
+      await onRespond(r, resp, extra)
     } catch (e) {
       setErr(e.message)
     } finally {
@@ -170,16 +183,22 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
               {r.quoteNote && <p className={`mt-2 text-sm ${expired ? 'text-ink-600' : 'text-ink-300'}`}>{r.quoteNote}</p>}
               <p className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${expired ? 'text-red-600' : 'text-bolt'}`}><Hourglass className="h-3.5 w-3.5" /> {expired ? t('This estimate has expired – contact us for a new one.') : `${t('Valid until')} ${fmtDate(r.quoteExpires)}`}</p>
               {!expired && onRespond && (
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                  <button onClick={() => respond('Accepted')} disabled={!!busy} className="btn-bolt flex-1">{busy === 'Accepted' ? <Spinner /> : <ThumbsUp className="h-4 w-4" />} {t('I’ll visit the shop')}</button>
-                  <button onClick={() => respond('Declined')} disabled={!!busy} className="btn flex-1 bg-white/10 text-white hover:bg-white/20">{busy === 'Declined' ? <Spinner /> : <ThumbsDown className="h-4 w-4" />} {t('Not interested')}</button>
-                </div>
+                <HandoverChoice onChoose={respond} busy={busy} />
               )}
               {err && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-2.5 text-sm font-semibold text-red-700">{err}</p>}
             </div>
           )}
           {r.status === 'Quoted' && hasQuote && !expired && <ShopVisit />}
-          {r.status === 'Accepted' && (
+          {r.status === 'Accepted' && r.handover === 'home' && r.location && (
+            <>
+              <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Our team will visit you at home, inspect the phone and pay you the final price according to its physical condition. We will call you to arrange the time.', { amount: money(r.quoteAmount) })}</p>
+              <div className="rounded-2xl border border-bolt/50 bg-amber-50/60 p-5">
+                <h3 className="flex items-center gap-2 font-extrabold"><Home className="h-4 w-4 text-brand-600" /> {t('Your visit address')}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-700"><LocationText loc={r.location} /></p>
+              </div>
+            </>
+          )}
+          {r.status === 'Accepted' && !(r.handover === 'home' && r.location) && (
             <>
               <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Bring your phone to our shop – we inspect it and confirm the final price on the spot.', { amount: money(r.quoteAmount) })}</p>
               <ShopVisit note={false} />

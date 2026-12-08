@@ -74,7 +74,7 @@ export default function Sell() {
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">{txt('sellHeroTitle')}</h1>
             <p className="mt-4 max-w-lg text-ink-300">{txt('sellHeroSub')}</p>
             <ul className="mt-6 grid max-w-md gap-3 text-sm font-semibold text-white sm:grid-cols-2">
-              {[[BadgePercent, 'Best prices'], [Zap, 'Fast transactions'], [ShieldCheck, 'Trusted & secure'], [Store, 'Paid in our shop']].map(([I, x]) => (
+              {[[BadgePercent, 'Best prices'], [Zap, 'Fast transactions'], [ShieldCheck, 'Trusted & secure'], [Store, 'Paid on the spot']].map(([I, x]) => (
                 <li key={x} className="flex items-center gap-2.5"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-brand-300"><I className="h-4 w-4" /></span>{t(x)}</li>
               ))}
             </ul>

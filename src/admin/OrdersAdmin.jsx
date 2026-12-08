@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Phone, MessageCircle, Trash2, MapPin, ClipboardList, Repeat, ChevronDown, BadgeDollarSign, UserRound, Check } from 'lucide-react'
+import { Phone, MessageCircle, Trash2, MapPin, ClipboardList, Repeat, ChevronDown, BadgeDollarSign, UserRound, Check, Home, Store, ExternalLink } from 'lucide-react'
 import { useAdmin } from './adminContext'
 import { Confirm, Modal } from './Modal'
 import { Empty, Field, Spinner } from '../components/ui'
@@ -184,6 +184,7 @@ export function RequestsAdmin() {
                       {r.quoteNote && <p className="mt-1 text-violet-700">“{r.quoteNote}”</p>}
                     </div>
                   )}
+                  {r.status === 'Accepted' || r.handover ? <Handover r={r} /> : null}
                   {r.type !== 'Enquiry' && !['Completed', 'Rejected'].includes(r.status) && (
                     <button onClick={() => setQuoting(r)} className="btn-dark btn-sm mt-1"><BadgeDollarSign className="h-4 w-4" /> {r.quoteAmount > 0 ? 'Send new quote' : 'Send quote'}</button>
                   )}
@@ -201,6 +202,25 @@ export function RequestsAdmin() {
       {L.del && <Confirm title="Delete request?" busy={L.busy} onClose={() => L.setDel(null)} onConfirm={L.remove}>Request {L.del.id} from {L.del.name} will be permanently deleted.</Confirm>}
     </div>
   )
+}
+
+function Handover({ r }) {
+  if (r.handover === 'home' && r.location) {
+    const l = r.location
+    return (
+      <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs">
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-800"><Home className="h-4 w-4" /> Home visit – inspect and pay at the customer's door</p>
+        <dl className="mt-2 space-y-0.5 text-emerald-900">
+          <Line k="City" v={l.city} /><Line k="Street" v={l.street} /><Line k="Address" v={l.address} /><Line k="Plot / building no." v={l.plot} />{l.floor ? <Line k="Floor" v={l.floor} /> : null}
+        </dl>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.street, l.address, l.city, 'UAE'].filter(Boolean).join(', '))}`} target="_blank" rel="noreferrer" className="btn-dark btn-sm mt-2"><ExternalLink className="h-3.5 w-3.5" /> Open in Google Maps</a>
+      </div>
+    )
+  }
+  if (r.status === 'Accepted') {
+    return <p className="flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-extrabold text-emerald-800"><Store className="h-4 w-4" /> Customer will visit the shop</p>
+  }
+  return null
 }
 
 const Line = ({ k, v }) => <p className="flex justify-between gap-3"><span className="text-ink-500">{k}</span><span className="text-right font-bold">{v}</span></p>

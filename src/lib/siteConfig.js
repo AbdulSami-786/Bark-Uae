@@ -72,8 +72,9 @@ export const TEXT_DEFAULTS = {
   visitTitle: { g: 'Home – visit us', label: 'Visit-us heading', en: 'Come see us, or message us anytime' },
   faqTitle: { g: 'Home – FAQ', label: 'FAQ heading', en: 'Frequently asked questions' },
   sellHeroTitle: { g: 'Sell page', label: 'Heading', en: 'Sell or trade-in your phone' },
-  sellHeroSub: { g: 'Sell page', label: 'Intro text', en: 'Fill in the form and get an estimated price from the BARQ team. Then bring your phone to our shop and we complete the sale in person.', multi: true },
-  sellVisitNote: { g: 'Sell page', label: 'Shop-visit notice', en: 'Sales are completed in our shop only. The estimate is based on the details you give – the final price is confirmed after we inspect your device.', multi: true },
+  sellHeroSub: { g: 'Sell page', label: 'Intro text', en: 'Fill in the form and get an estimated price from the BARQ team. Then choose: our team visits you at home to inspect the phone, or you bring it to our shop.', multi: true },
+  sellVisitNote: { g: 'Sell page', label: 'Shop-visit notice', en: 'The estimate is based on the details you give – the final price is confirmed after we inspect your device, at your door or in our shop.', multi: true },
+  sellHomeNote: { g: 'Sell page', label: 'Home-visit notice', en: 'A BARQ team member comes to your door, inspects the phone and pays you the final price according to its physical condition.', multi: true },
   aboutIntro: { g: 'About page', label: 'About text', en: 'BARQ is a UAE mobile store built around one idea: switching phones should be fast, fair and stress-free. We help customers buy, sell and upgrade iPhones and smart devices – from the latest models to the oldest – at competitive prices, with service you can trust.', multi: true },
   footerAbout: { g: 'Footer', label: 'Footer text', en: 'Buy, sell and upgrade iPhones and smart devices at the best prices in the UAE.', multi: true },
   contactIntro: { g: 'Contact page', label: 'Intro text', en: 'Questions about a device, an order or a trade-in? We reply fast.' },
@@ -156,6 +157,19 @@ function mergeFields(saved, defaults) {
   return out
 }
 
+export const DEFAULT_CITIES = [
+  { en: 'Dubai', ar: 'دبي' }, { en: 'Abu Dhabi', ar: 'أبوظبي' }, { en: 'Sharjah', ar: 'الشارقة' }, { en: 'Ajman', ar: 'عجمان' },
+  { en: 'Umm Al Quwain', ar: 'أم القيوين' }, { en: 'Ras Al Khaimah', ar: 'رأس الخيمة' }, { en: 'Fujairah', ar: 'الفجيرة' }, { en: 'Al Ain', ar: 'العين' },
+]
+
+function mergeCities(list) {
+  if (!Array.isArray(list)) return DEFAULT_CITIES
+  const seen = new Set()
+  return list
+    .map((c) => ({ en: str(obj(c).en).trim(), ar: str(obj(c).ar).trim() }))
+    .filter((c) => (c.en || c.ar) && !seen.has((c.en || c.ar).toLowerCase()) && seen.add((c.en || c.ar).toLowerCase()))
+}
+
 export function mergeConfig(raw) {
   const c = obj(raw)
   const forms = obj(c.forms)
@@ -171,6 +185,7 @@ export function mergeConfig(raw) {
       sell: mergeFields(forms.sell, FORM_DEFAULTS.sell),
       contact: mergeFields(forms.contact, FORM_DEFAULTS.contact),
     },
+    cities: mergeCities(c.cities),
     theme: THEMES[c.theme] ? c.theme : 'barq',
   }
 }

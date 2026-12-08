@@ -2,6 +2,7 @@
 // NOTE: passwords here are only lightly obscured – this is demo data in your own browser.
 import { SEED_PRODUCTS, SEED_SETTINGS } from '../data/seed'
 import { DEFAULT_SETTINGS } from './config'
+import { DEFAULT_CITIES } from './siteConfig'
 
 const KEY = 'barq_demo_db_v2'
 export const DEMO_ADMIN = { email: 'admin@barq.ae', password: 'admin123' }
@@ -165,9 +166,25 @@ export async function demoCall(action, p = {}) {
       if (r.status !== 'Quoted') throw fail('This quote is no longer open.')
       if (r.quoteExpires && new Date(r.quoteExpires) < new Date()) throw fail('This quote has expired. Please contact us for a new one.')
       const resp = p.response === 'Accepted' ? 'Accepted' : 'Declined'
+      let note = `Customer ${resp.toLowerCase()} the quote`
+      if (resp === 'Accepted') {
+        const handover = p.handover === 'home' ? 'home' : 'shop'
+        r.handover = handover
+        r.location = null
+        if (handover === 'home') {
+          const cities = Array.isArray(db.config?.cities) ? db.config.cities : DEFAULT_CITIES
+          const L = p.location || {}
+          const c = String(L.city || '').trim()
+          if (!cities.some((x) => x.en === c || x.ar === c)) throw fail('Please choose your city from the list.')
+          const loc = { city: c, street: String(L.street || '').trim().slice(0, 80), address: String(L.address || '').trim().slice(0, 160), plot: String(L.plot || '').trim().slice(0, 30), floor: String(L.floor || '').trim().slice(0, 20) }
+          if (loc.street.length < 2 || loc.address.length < 4 || !loc.plot) throw fail('Please fill in your street, address and plot number.')
+          r.location = loc
+          note += ' – home visit'
+        } else note += ' – will visit the shop'
+      }
       r.status = resp
       r.response = resp
-      pushHist(r, resp, `Customer ${resp.toLowerCase()} the quote`)
+      pushHist(r, resp, note)
       save(db)
       return {}
     }

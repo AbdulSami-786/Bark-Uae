@@ -47,8 +47,8 @@ export default function Account() {
   const active = orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status)).length
   const badge = { orders: active, quotes: openQuotes }
 
-  const respond = async (r, response) => {
-    await authed('respondQuote', { id: r.id, response })
+  const respond = async (r, response, extra = {}) => {
+    await authed('respondQuote', { id: r.id, response, ...extra })
     await load()
   }
 

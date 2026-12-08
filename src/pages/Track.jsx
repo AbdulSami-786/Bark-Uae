@@ -39,8 +39,8 @@ export default function Track() {
     }
   }
 
-  const respond = async (r, response) => {
-    await call('respondQuote', { id: r.id, response, phone })
+  const respond = async (r, response, extra = {}) => {
+    await call('respondQuote', { id: r.id, response, phone, ...extra })
     await lookup()
   }
 

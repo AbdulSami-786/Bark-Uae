@@ -12,7 +12,7 @@
 const SHEET_HEADERS = {
   Products: ['id', 'name', 'brand', 'category', 'condition', 'storage', 'color', 'price', 'oldPrice', 'stock', 'badge', 'warranty', 'description', 'images', 'specs', 'featured', 'active', 'createdAt', 'updatedAt', 'nameAr', 'descriptionAr'],
   Orders: ['id', 'createdAt', 'status', 'name', 'phone', 'email', 'method', 'emirate', 'address', 'notes', 'items', 'subtotal', 'delivery', 'total', 'payment', 'userId', 'history', 'trackingNote', 'extra'],
-  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history', 'images', 'extra'],
+  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history', 'images', 'extra', 'handover', 'location'],
   Users: ['id', 'createdAt', 'name', 'email', 'phone', 'address', 'emirate', 'role', 'salt', 'passHash'],
   Settings: ['key', 'value'],
 };
@@ -49,6 +49,7 @@ const ORDER_STATUSES = ['New', 'Confirmed', 'Out for delivery', 'Ready for picku
 const REQUEST_STATUSES = ['New', 'Contacted', 'Quoted', 'Accepted', 'Declined', 'Completed', 'Rejected'];
 const USER_TOKEN_DAYS = 30;
 const PW_ROUNDS = 150;
+const DEFAULT_CITIES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah', 'Al Ain'];
 const IMAGE_FOLDER_NAME = 'BARQ Product Images';
 
 /* ============================================================
@@ -554,7 +555,7 @@ function cleanConfig_(v, key, depth) {
 function saveSiteConfig_(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid website settings.');
   const out = {};
-  ['banners', 'promos', 'texts', 'faqs', 'forms', 'theme'].forEach(function (k) {
+  ['banners', 'promos', 'texts', 'faqs', 'forms', 'cities', 'theme'].forEach(function (k) {
     if (k in cfg) out[k] = cleanConfig_(cfg[k], k, 0);
   });
   const text = JSON.stringify(out);
@@ -704,10 +705,25 @@ function toRequest_(r) {
     userId: String(r.userId || ''), quoteAmount: toNum_(r.quoteAmount), quoteNote: String(r.quoteNote || ''),
     quoteExpires: iso_(r.quoteExpires), quotedAt: iso_(r.quotedAt), response: String(r.response || ''), history: parseHistory_(r.history),
     images: String(r.images || '').split(/[\s|,]+/).map(normalizeImageUrl_).filter(Boolean), extra: parseJsonList_(r.extra),
+    handover: String(r.handover || ''), location: parseJsonObj_(r.location),
   };
 }
 
 /* ---------- misc helpers ---------- */
+
+function parseJsonObj_(v) {
+  try { const o = JSON.parse(v || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; }
+}
+
+/** City names the admin allows for home visits (Website ▸ Cities). Falls back to the UAE defaults. */
+function allowedCities_() {
+  const cfg = getSiteConfig_();
+  if (cfg && Array.isArray(cfg.cities)) {
+    return cfg.cities.map(function (c) { return c && typeof c === 'object' ? [String(c.en || '').trim(), String(c.ar || '').trim()] : []; })
+      .reduce(function (a, p) { return a.concat(p); }, []).filter(Boolean);
+  }
+  return DEFAULT_CITIES;
+}
 
 function parseJsonList_(v) {
   try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
@@ -990,7 +1006,22 @@ function respondQuote_(b) {
   if (row.status !== 'Quoted') throw new Error('This quote is no longer open.');
   const exp = iso_(row.quoteExpires);
   if (exp && new Date(exp).getTime() < Date.now()) throw new Error('This quote has expired. Please contact us for a new one.');
-  updateCells_('Requests', row._row, { status: response, response: response, history: pushHistory_(row.history, response, 'Customer ' + response.toLowerCase() + ' the quote') });
+  let handover = '';
+  let location = '';
+  let note = 'Customer ' + response.toLowerCase() + ' the quote';
+  if (response === 'Accepted') {
+    handover = b.handover === 'home' ? 'home' : 'shop';
+    if (handover === 'home') {
+      const l = b.location || {};
+      const city = clean_(l.city, 40);
+      if (allowedCities_().indexOf(city) === -1) throw new Error('Please choose your city from the list.');
+      const loc = { city: city, street: clean_(l.street, 80), address: clean_(l.address, 160), plot: clean_(l.plot, 30), floor: clean_(l.floor, 20) };
+      if (loc.street.length < 2 || loc.address.length < 4 || !loc.plot) throw new Error('Please fill in your street, address and plot number.');
+      location = JSON.stringify(loc);
+      note += ' – home visit';
+    } else note += ' – will visit the shop';
+  }
+  updateCells_('Requests', row._row, { status: response, response: response, handover: handover, location: location, history: pushHistory_(row.history, response, note) });
   return {};
 }
 
