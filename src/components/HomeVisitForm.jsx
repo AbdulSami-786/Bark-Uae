@@ -102,12 +102,12 @@ export default function HandoverChoice({ onChoose, busy }) {
         {cities.length > 0 && (
           <button type="button" onClick={() => setStep('home')} disabled={!!busy} className="rounded-2xl bg-bolt p-4 text-start text-ink-900 transition hover:brightness-95">
             <span className="flex items-center gap-2 font-extrabold"><Home className="h-5 w-5" /> {t('Visit me at home')}</span>
-            <span className="mt-1 block text-xs font-semibold text-ink-800">{t('Our team comes to your door, inspects the phone and pays by its physical condition.')}</span>
+            <span className="mt-1 block text-xs font-semibold text-ink-800">{t('Our team comes to your door, inspects the device and pays by its physical condition.')}</span>
           </button>
         )}
         <button type="button" onClick={() => onChoose('Accepted', { handover: 'shop' })} disabled={!!busy} className={`rounded-2xl bg-white p-4 text-start text-ink-900 transition hover:bg-ink-100 ${cities.length === 0 ? 'sm:col-span-2' : ''}`}>
           <span className="flex items-center gap-2 font-extrabold">{busy === 'Accepted' ? <Spinner /> : <Store className="h-5 w-5" />} {t('I’ll visit the shop')}</span>
-          <span className="mt-1 block text-xs font-semibold text-ink-600">{t('Bring your phone to our shop and sell it in person.')}</span>
+          <span className="mt-1 block text-xs font-semibold text-ink-600">{t('Bring your device to our shop and sell it in person.')}</span>
         </button>
       </div>
       <button type="button" onClick={() => onChoose('Declined')} disabled={!!busy} className="btn w-full bg-white/10 text-white hover:bg-white/20">{busy === 'Declined' ? <Spinner /> : <ThumbsDown className="h-4 w-4" />} {t('Not interested')}</button>

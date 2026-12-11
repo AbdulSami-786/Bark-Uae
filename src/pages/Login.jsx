@@ -76,7 +76,7 @@ export default function Login() {
             <h2 className="text-3xl font-extrabold leading-tight">{t('Everything about your orders, in one place')}</h2>
           </div>
           <ul className="space-y-5 text-sm">
-            {[[PackageSearch, 'Track your orders', 'See every step from confirmation to delivery.'], [BadgeDollarSign, 'Get sell estimates', 'See the estimated price for your old phone online.'], [User, 'Faster checkout', 'Your details are saved for next time.']].map(([I, title, d]) => (
+            {[[PackageSearch, 'Track your orders', 'See every step from confirmation to delivery.'], [BadgeDollarSign, 'Get sell estimates', 'See the estimated price for your old device online.'], [User, 'Faster checkout', 'Your details are saved for next time.']].map(([I, title, d]) => (
               <li key={title} className="flex gap-3.5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-brand-300"><I className="h-5 w-5" /></span><span><b className="block">{t(title)}</b><span className="text-ink-300">{t(d)}</span></span></li>
             ))}
           </ul>

@@ -168,6 +168,7 @@ export function RequestsAdmin() {
               <div className="grid gap-4 p-4 text-sm md:grid-cols-2">
                 <div className="space-y-2"><p className="text-base font-extrabold">{r.name}</p><p className="text-ink-600">{r.phone}</p><Contact phone={r.phone} text={`Hello ${r.name}, this is BARQ regarding your ${String(r.type).toLowerCase()} request ${r.id}.`} /></div>
                 <div className="space-y-1.5">
+                  {r.category && <Line k="Item type" v={r.category} />}
                   {r.device && <Line k="Device" v={`${r.device} ${r.storage || ''}`} />}
                   {r.condition && <Line k="Condition" v={r.condition} />}
                   {r.battery && <Line k="Battery" v={`${r.battery}%`} />}

@@ -92,7 +92,7 @@ export default function Account() {
           <div className="space-y-3">
             <div className="flex justify-end"><Link to="/sell" className="btn-bolt btn-sm"><Plus className="h-4 w-4" /> {t('New sell / trade-in request')}</Link></div>
             {sellReqs.length === 0 ? (
-              <Empty icon={BadgeDollarSign} title={t('No sell estimates yet')}>{t('Tell us about your old phone and we’ll send you an estimated price here.')}<div><Link to="/sell" className="btn-bolt btn-sm mt-4">{t('Get an estimate')}</Link></div></Empty>
+              <Empty icon={BadgeDollarSign} title={t('No sell estimates yet')}>{t('Tell us about your old device and we’ll send you an estimated price here.')}<div><Link to="/sell" className="btn-bolt btn-sm mt-4">{t('Get an estimate')}</Link></div></Empty>
             ) : sellReqs.map((r) => <RequestCard key={r.id} request={r} onRespond={respond} />)}
             {enquiries.length > 0 && (
               <>

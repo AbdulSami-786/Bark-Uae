@@ -1,6 +1,6 @@
 // Your Google Apps Script Web App URL (Deploy ▸ Web app ▸ copy the URL ending in /exec).
 // Leave it empty ('') to run the site in demo mode with sample data.
-export const API_URL = 'https://script.google.com/macros/s/AKfycbyZydo_4pEowvKu3Yn61H4qGhMjx3NNR4nIwGriM1Y9PDmkPqQNYMLvxrxcKCh31zHsyQ/exec'
+export const API_URL = 'https://script.google.com/macros/s/AKfycbz_D5MY309hBG5WyFhBoDrK1jVhiu8AEvd4s5L4YAsTxyFTSDHZAu0lcKdeP462PH_YEA/exec'
 export const DEMO = !API_URL
 
 export const DEFAULT_SETTINGS = {

@@ -24,7 +24,7 @@ export default function ShopVisit({ className = '', note = true, title }) {
       </ul>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={maps} target="_blank" rel="noreferrer" className="btn-dark btn-sm"><ExternalLink className="h-3.5 w-3.5" /> {t('Open in Google Maps')}</a>
-        <a href={waLink(settings, t('Hi BARQ, I want to visit your shop to sell my phone.'))} target="_blank" rel="noreferrer" className="btn-wa btn-sm"><MessageCircle className="h-3.5 w-3.5" /> {t('WhatsApp')}</a>
+        <a href={waLink(settings, t('Hi BARQ, I want to visit your shop to sell my device.'))} target="_blank" rel="noreferrer" className="btn-wa btn-sm"><MessageCircle className="h-3.5 w-3.5" /> {t('WhatsApp')}</a>
       </div>
     </div>
   )

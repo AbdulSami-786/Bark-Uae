@@ -12,7 +12,7 @@
 const SHEET_HEADERS = {
   Products: ['id', 'name', 'brand', 'category', 'condition', 'storage', 'color', 'price', 'oldPrice', 'stock', 'badge', 'warranty', 'description', 'images', 'specs', 'featured', 'active', 'createdAt', 'updatedAt', 'nameAr', 'descriptionAr'],
   Orders: ['id', 'createdAt', 'status', 'name', 'phone', 'email', 'method', 'emirate', 'address', 'notes', 'items', 'subtotal', 'delivery', 'total', 'payment', 'userId', 'history', 'trackingNote', 'extra'],
-  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history', 'images', 'extra', 'handover', 'location'],
+  Requests: ['id', 'createdAt', 'status', 'type', 'name', 'phone', 'device', 'storage', 'condition', 'battery', 'expected', 'message', 'userId', 'quoteAmount', 'quoteNote', 'quoteExpires', 'quotedAt', 'response', 'history', 'images', 'extra', 'handover', 'location', 'category'],
   Users: ['id', 'createdAt', 'name', 'email', 'phone', 'address', 'emirate', 'role', 'salt', 'passHash'],
   Settings: ['key', 'value'],
 };
@@ -323,7 +323,7 @@ function createRequest_(r, userToken) {
     appendRow_('Requests', {
       userId: optionalUserId_(userToken), history: JSON.stringify([{ status: 'New', at: nowIso }]),
       id: id, createdAt: nowIso, status: 'New', type: type,
-      name: name, phone: phone, device: clean_(r.device, 80), storage: clean_(r.storage, 20),
+      name: name, phone: phone, category: clean_(r.category, 40), device: clean_(r.device, 80), storage: clean_(r.storage, 20),
       condition: clean_(r.condition, 30), battery: clean_(r.battery, 5), expected: clean_(r.expected, 10),
       message: clean_(r.message, 600),
       images: photos.join(String.fromCharCode(10)), extra: JSON.stringify(cleanExtra_(r.extra)),
@@ -556,7 +556,7 @@ function cleanConfig_(v, key, depth) {
 function saveSiteConfig_(cfg) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid website settings.');
   const out = {};
-  ['banners', 'promos', 'texts', 'faqs', 'forms', 'cities', 'slots', 'visitDays', 'theme'].forEach(function (k) {
+  ['banners', 'promos', 'texts', 'faqs', 'forms', 'sellCategories', 'cities', 'slots', 'visitDays', 'theme'].forEach(function (k) {
     if (k in cfg) out[k] = cleanConfig_(cfg[k], k, 0);
   });
   const text = JSON.stringify(out);
@@ -706,7 +706,7 @@ function toRequest_(r) {
     userId: String(r.userId || ''), quoteAmount: toNum_(r.quoteAmount), quoteNote: String(r.quoteNote || ''),
     quoteExpires: iso_(r.quoteExpires), quotedAt: iso_(r.quotedAt), response: String(r.response || ''), history: parseHistory_(r.history),
     images: String(r.images || '').split(/[\s|,]+/).map(normalizeImageUrl_).filter(Boolean), extra: parseJsonList_(r.extra),
-    handover: String(r.handover || ''), location: parseJsonObj_(r.location),
+    handover: String(r.handover || ''), location: parseJsonObj_(r.location), category: String(r.category || ''),
   };
 }
 

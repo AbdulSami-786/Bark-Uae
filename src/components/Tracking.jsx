@@ -198,7 +198,7 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
           {r.status === 'Quoted' && hasQuote && !expired && <ShopVisit />}
           {r.status === 'Accepted' && r.handover === 'home' && r.location && (
             <>
-              <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Our team will visit you at home, inspect the phone and pay you the final price according to its physical condition. We will call you to arrange the time.', { amount: money(r.quoteAmount) })}</p>
+              <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Our team will visit you at home, inspect the device and pay you the final price according to its physical condition. We will call you to arrange the time.', { amount: money(r.quoteAmount) })}</p>
               <div className="rounded-2xl border border-bolt/50 bg-amber-50/60 p-5">
                 <h3 className="flex items-center gap-2 font-extrabold"><Home className="h-4 w-4 text-brand-600" /> {t('Your visit address')}</h3>
                 {r.location.date && <p className="mt-2 flex items-center gap-2 text-sm font-extrabold text-ink-900"><Clock className="h-4 w-4 text-brand-600" /> <VisitWhen loc={r.location} /></p>}
@@ -208,7 +208,7 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
           )}
           {r.status === 'Accepted' && !(r.handover === 'home' && r.location) && (
             <>
-              <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Bring your phone to our shop – we inspect it and confirm the final price on the spot.', { amount: money(r.quoteAmount) })}</p>
+              <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{t('Great! Our estimate was {amount}. Bring your device to our shop – we inspect it and confirm the final price on the spot.', { amount: money(r.quoteAmount) })}</p>
               <ShopVisit note={false} />
             </>
           )}
@@ -219,7 +219,7 @@ export function RequestCard({ request: r, onRespond, defaultOpen = false }) {
           )}
 
           <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-            {[[t('Device'), r.device && `${r.device} ${r.storage || ''}`], [t('Condition'), r.condition && t(r.condition)], [t('Battery health'), r.battery && `${r.battery}%`], [t('Your expected price'), r.expected && money(r.expected)], [t('Notes'), r.message], ...(r.extra || []).map((x) => [x.k, x.v])].filter(([, v]) => v).map(([k, v], i) => (
+            {[[t('Item type'), r.category && t(r.category)], [t('Device'), r.device && `${r.device} ${r.storage || ''}`], [t('Condition'), r.condition && t(r.condition)], [t('Battery health'), r.battery && `${r.battery}%`], [t('Your expected price'), r.expected && money(r.expected)], [t('Notes'), r.message], ...(r.extra || []).map((x) => [x.k, x.v])].filter(([, v]) => v).map(([k, v], i) => (
               <div key={k + i} className="flex justify-between gap-3 border-b border-ink-100 py-1.5"><dt className="text-ink-500">{k}</dt><dd className="text-end font-bold">{v}</dd></div>
             ))}
           </dl>

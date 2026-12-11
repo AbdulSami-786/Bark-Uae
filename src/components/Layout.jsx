@@ -216,7 +216,7 @@ function Header() {
               <MobileLink key={c.id} to={`/shop?category=${encodeURIComponent(c.id)}`} icon={c.icon}>{t(c.id)}</MobileLink>
             ))}
             <p className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-wider text-ink-400">{t('Company')}</p>
-            <MobileLink to="/sell">{t('Sell / Trade-in your phone')}</MobileLink>
+            <MobileLink to="/sell">{t('Sell / Trade-in your device')}</MobileLink>
             <MobileLink to={user ? '/account' : '/login'}>{user ? `${t('My account')} (${user.name.split(' ')[0]})` : t('Log in / Sign up')}</MobileLink>
             <MobileLink to="/track">{t('Track an order')}</MobileLink>
             <MobileLink to="/about">{t('About us')}</MobileLink>

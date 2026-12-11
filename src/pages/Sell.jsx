@@ -19,8 +19,12 @@ export default function Sell() {
   const { user, token, ready } = useAuth()
   const { t } = useT()
   const { config, lang, txt } = useSite()
-  const fields = config.forms.sell
-  const [f, setF] = useState(() => ({ ...initialValues(config.forms.sell), type: 'Sell', website: '' }))
+  const cats = config.sellCategories
+  const [catId, setCatId] = useState(cats[0].id)
+  const cat = cats.find((c) => c.id === catId) || cats[0]
+  const fields = cat.form
+  const catName = (c) => (lang === 'ar' ? c.name.ar || t(c.name.en) : c.name.en)
+  const [f, setF] = useState(() => ({ ...initialValues(cats[0].form), type: 'Sell', website: '' }))
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState('')
@@ -30,12 +34,28 @@ export default function Sell() {
     setErrors((er) => (er[id] ? { ...er, [id]: undefined } : er))
   }
 
+  // Switching item type swaps the form; answers to questions both forms share (name, phone, photos, …) are kept.
+  const pickCat = (id) => {
+    const next = cats.find((c) => c.id === id)
+    if (!next || next.id === cat.id) return
+    setCatId(id)
+    setErrors({})
+    setF((s) => {
+      const fresh = initialValues(next.form)
+      next.form.forEach((nf) => {
+        const old = cat.form.find((of) => of.id === nf.id)
+        if (old && old.type === nf.type && s[nf.id] !== undefined && !(nf.type === 'choice' && !(nf.options || []).some((o) => o.en === s[nf.id]))) fresh[nf.id] = s[nf.id]
+      })
+      return { ...fresh, type: s.type, website: s.website, name: s.name || fresh.name, phone: s.phone || fresh.phone }
+    })
+  }
+
   useEffect(() => {
     if (user) setF((s) => ({ ...s, name: s.name || user.name, phone: s.phone || user.phone }))
   }, [user])
 
   const summary = (id) =>
-    `${t('Hello BARQ! I requested an estimate for my phone (ref {id}).', { id })}\n\n${t('Device')}: ${f.device} ${f.storage || ''}\n${t('Condition')}: ${f.condition || ''}\n${t('Name')}: ${f.name}\n${t('Phone')}: ${f.phone}`
+    `${t('Hello BARQ! I requested an estimate for my device (ref {id}).', { id })}\n\n${t('Device')}: ${f.device} ${f.storage || ''}\n${t('Condition')}: ${f.condition || ''}\n${t('Name')}: ${f.name}\n${t('Phone')}: ${f.phone}`
 
   const submit = async (e) => {
     e.preventDefault()
@@ -51,7 +71,7 @@ export default function Sell() {
       const { id } = await call('createRequest', {
         request: {
           type: f.type === 'Sell' ? 'Sell' : 'Trade-in',
-          name: core.name, phone: core.phone, device: core.device || '', storage: core.storage || '', condition: core.condition || '',
+          name: core.name, phone: core.phone, category: cat.name.en, device: core.device || '', storage: core.storage || '', condition: core.condition || '',
           battery: core.battery || '', expected: core.expected || '', message: core.message || '',
           extra, images: showPhotos ? f.photos || [] : [],
         },
@@ -79,7 +99,7 @@ export default function Sell() {
               ))}
             </ul>
           </div>
-          <img src="/images/sell-dark-wide.jpg" alt={t('Sell your iPhone to BARQ')} className="hidden w-full rounded-3xl object-cover shadow-2xl lg:block" />
+          <img src="/images/sell-dark-wide.jpg" alt={t('Sell your device to BARQ')} className="hidden w-full rounded-3xl object-cover shadow-2xl lg:block" />
         </div>
       </section>
 
@@ -95,7 +115,7 @@ export default function Sell() {
                 <a href={waLink(settings, summary(done))} target="_blank" rel="noreferrer" className="btn-wa"><MessageCircle className="h-4 w-4" /> {t('Chat on WhatsApp')}</a>
               </div>
             </div>
-            <ShopVisit title={t('Next: bring your phone to our shop')} />
+            <ShopVisit title={t('Next: bring your device to our shop')} />
           </div>
         ) : !ready ? (
           <div className="grid min-h-[30vh] place-items-center"><Spinner className="h-8 w-8" /></div>
@@ -111,12 +131,20 @@ export default function Sell() {
                   </button>
                 ))}
               </div>
-              <DynamicForm fields={fields} values={f} errors={errors} onChange={change} lang={lang} t={t} />
+              <div className="mb-6">
+                <span className="label">{t('What are you selling?')} *</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t('What are you selling?')}>
+                  {cats.map((c) => (
+                    <button type="button" key={c.id} onClick={() => pickCat(c.id)} aria-pressed={cat.id === c.id} className={`rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition ${cat.id === c.id ? 'border-brand-400 bg-brand-50' : 'border-ink-200 hover:border-ink-400'}`}>{catName(c)}</button>
+                  ))}
+                </div>
+              </div>
+              <DynamicForm key={cat.id} fields={fields} values={f} errors={errors} onChange={change} lang={lang} t={t} />
               <input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => change('website', e.target.value)} className="hidden" aria-hidden="true" />
 
               {fail && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{fail}</p>}
               <button type="submit" disabled={busy} className="btn-bolt mt-6 w-full py-3.5 text-base">{busy ? <><Spinner /> {t('Sending…')}</> : t('Get my estimate')}</button>
-              <p className="mt-3 text-center text-xs text-ink-400">{t('Prefer chat?')} <a className="font-bold text-brand-600 underline" href={waLink(settings, t('Hi BARQ, I want to sell/trade-in my phone.'))} target="_blank" rel="noreferrer">{t('Message us on WhatsApp')}</a></p>
+              <p className="mt-3 text-center text-xs text-ink-400">{t('Prefer chat?')} <a className="font-bold text-brand-600 underline" href={waLink(settings, t('Hi BARQ, I want to sell/trade-in my device.'))} target="_blank" rel="noreferrer">{t('Message us on WhatsApp')}</a></p>
             </form>
             <aside className="lg:sticky lg:top-36 lg:self-start"><ShopVisit /></aside>
           </div>

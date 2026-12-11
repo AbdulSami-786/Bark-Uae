@@ -40,7 +40,7 @@ export const DEFAULT_FAQS = [
   { q: { en: 'Are your devices tested?' }, a: { en: 'Yes. Every pre-owned device is inspected and tested before it is listed, and the condition grade shown on the product page reflects what you will receive.' } },
   { q: { en: 'Do you offer a warranty?' }, a: { en: 'Warranty details are listed on each product page. New devices carry the manufacturer warranty and pre-owned devices come with Barq store warranty.' } },
   { q: { en: 'How fast is delivery?' }, a: { en: 'We offer super fast delivery across the UAE – same-day in Dubai and Sharjah where possible and 1–2 working days for other emirates.' } },
-  { q: { en: 'Can I trade in my old phone?' }, a: { en: 'Yes! Use the Sell / Trade-in page to get an estimated price online, then bring your phone to our shop – we inspect it on the spot and pay or upgrade you right there.' } },
+  { q: { en: 'Can I sell or trade in my old device?' }, a: { en: 'Yes! Use the Sell / Trade-in page to get an estimated price online for a phone, iPad, laptop, PlayStation and more, then choose a home visit or bring the device to our shop – we inspect it and pay or upgrade you right there.' } },
   { q: { en: 'What payment methods do you accept?' }, a: { en: 'You can pay by cash on delivery or pay in store when you collect your order.' } },
 ]
 
@@ -61,8 +61,8 @@ export const TEXT_DEFAULTS = {
   dealsTitle: { g: 'Home – sections', label: 'Deals heading', en: 'Biggest price drops' },
   newTitle: { g: 'Home – sections', label: 'New arrivals heading', en: 'New arrivals' },
   newSub: { g: 'Home – sections', label: 'New arrivals sub-heading', en: 'Fresh stock, just landed' },
-  sellBandTitle: { g: 'Home – sell band', label: 'Sell band heading', en: 'Sell or trade-in your phone in minutes' },
-  sellBandSub: { g: 'Home – sell band', label: 'Sell band text', en: 'Got an old iPhone? Get an instant estimate online, then visit our shop to complete the sale.' },
+  sellBandTitle: { g: 'Home – sell band', label: 'Sell band heading', en: 'Sell or trade-in your device in minutes' },
+  sellBandSub: { g: 'Home – sell band', label: 'Sell band text', en: 'Got an old phone, iPad, laptop or PlayStation? Get an instant estimate online, then we visit you or you visit our shop.' },
   step1t: { g: 'Home – sell band', label: 'Step 1 – title', en: 'Tell us about your device' },
   step1d: { g: 'Home – sell band', label: 'Step 1 – text', en: 'Share the model, storage and condition and add a few photos.' },
   step2t: { g: 'Home – sell band', label: 'Step 2 – title', en: 'Get an estimated price' },
@@ -71,10 +71,10 @@ export const TEXT_DEFAULTS = {
   step3d: { g: 'Home – sell band', label: 'Step 3 – text', en: 'Bring your device in. We inspect it, confirm the final price and pay you on the spot.' },
   visitTitle: { g: 'Home – visit us', label: 'Visit-us heading', en: 'Come see us, or message us anytime' },
   faqTitle: { g: 'Home – FAQ', label: 'FAQ heading', en: 'Frequently asked questions' },
-  sellHeroTitle: { g: 'Sell page', label: 'Heading', en: 'Sell or trade-in your phone' },
-  sellHeroSub: { g: 'Sell page', label: 'Intro text', en: 'Fill in the form and get an estimated price from the BARQ team. Then choose: our team visits you at home to inspect the phone, or you bring it to our shop.', multi: true },
+  sellHeroTitle: { g: 'Sell page', label: 'Heading', en: 'Sell or trade-in your device' },
+  sellHeroSub: { g: 'Sell page', label: 'Intro text', en: 'Fill in the form and get an estimated price from the BARQ team. Then choose: our team visits you at home to inspect the device, or you bring it to our shop.', multi: true },
   sellVisitNote: { g: 'Sell page', label: 'Shop-visit notice', en: 'The estimate is based on the details you give – the final price is confirmed after we inspect your device, at your door or in our shop.', multi: true },
-  sellHomeNote: { g: 'Sell page', label: 'Home-visit notice', en: 'A BARQ team member comes to your door, inspects the phone and pays you the final price according to its physical condition.', multi: true },
+  sellHomeNote: { g: 'Sell page', label: 'Home-visit notice', en: 'A BARQ team member comes to your door, inspects the device and pays you the final price according to its physical condition.', multi: true },
   aboutIntro: { g: 'About page', label: 'About text', en: 'BARQ is a UAE mobile store built around one idea: switching phones should be fast, fair and stress-free. We help customers buy, sell and upgrade iPhones and smart devices – from the latest models to the oldest – at competitive prices, with service you can trust.', multi: true },
   footerAbout: { g: 'Footer', label: 'Footer text', en: 'Buy, sell and upgrade iPhones and smart devices at the best prices in the UAE.', multi: true },
   contactIntro: { g: 'Contact page', label: 'Intro text', en: 'Questions about a device, an order or a trade-in? We reply fast.' },
@@ -92,25 +92,55 @@ export const FORM_DEFAULTS = {
     f('address', 'textarea', 'Delivery address', { required: true, delivery: true, ph: 'Building, street, area, landmark' }),
     f('notes', 'textarea', 'Order notes', { ph: 'Anything we should know?' }),
   ],
-  sell: [
-    f('device', 'text', 'Device model', { required: true, wide: true, ph: 'e.g. iPhone 14 Pro Max' }),
-    f('storage', 'select', 'Storage', { options: opts(['32GB', '64GB', '128GB', '256GB', '512GB', '1TB']), def: '128GB' }),
-    f('battery', 'number', 'Battery health % (optional)', { ph: 'e.g. 89' }),
-    f('condition', 'choice', 'Condition', { required: true, def: 'Good', options: opts(['Like New', 'Good', 'Fair', 'Damaged']) }),
-    f('expected', 'number', 'Expected price (AED, optional)', { ph: 'e.g. 2000' }),
-    f('photos', 'photos', 'Photos of your device (front, back, screen)', { max: 4 }),
-    f('box', 'checkbox', 'Original box'),
-    f('charger', 'checkbox', 'Charger / cable'),
-    f('name', 'text', 'Your name', { required: true, locked: true }),
-    f('phone', 'tel', 'Phone / WhatsApp', { required: true, locked: true, ph: '+971 50 123 4567' }),
-    f('message', 'textarea', 'Anything else? (optional)', { ph: 'Faults, repairs, iCloud status, upgrade device you want…' }),
-  ],
   contact: [
     f('name', 'text', 'Name', { required: true, locked: true }),
     f('phone', 'tel', 'Phone / WhatsApp', { required: true, locked: true }),
     f('message', 'textarea', 'Message', { required: true }),
   ],
 }
+
+/* ---- Sell / trade-in: one form per item category ---- */
+const sName = () => f('name', 'text', 'Your name', { required: true, locked: true })
+const sPhone = () => f('phone', 'tel', 'Phone / WhatsApp', { required: true, locked: true, ph: '+971 50 123 4567' })
+const sMsg = () => f('message', 'textarea', 'Anything else? (optional)', { ph: 'Faults, repairs, iCloud status, upgrade device you want…' })
+const sDevice = (ph, label = 'Brand & model') => f('device', 'text', label, { required: true, wide: true, ph })
+const sStorage = () => f('storage', 'select', 'Storage (optional)', { options: opts(['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB']) })
+const sBattery = (label = 'Battery health % (optional)') => f('battery', 'number', label, { ph: 'e.g. 89' })
+const sCond = () => f('condition', 'choice', 'Condition', { required: true, def: 'Good', options: opts(['Like New', 'Good', 'Fair', 'Damaged']) })
+const sPrice = () => f('expected', 'number', 'Expected price (AED, optional)', { ph: 'e.g. 2000' })
+const sPhotos = () => f('photos', 'photos', 'Photos of your device (front, back, screen)', { max: 4 })
+const sBox = () => f('box', 'checkbox', 'Original box')
+
+export const DEFAULT_SELL_CATEGORIES = [
+  { id: 'phone', name: { en: 'Mobile phone', ar: '' }, form: [
+    sDevice('e.g. iPhone 14 Pro Max, Samsung Galaxy S23'), sStorage(), sBattery('Battery health % (optional)'), sCond(), sPrice(), sPhotos(), sBox(),
+    f('charger', 'checkbox', 'Charger / cable'), sName(), sPhone(), sMsg()] },
+  { id: 'tablet', name: { en: 'Tablet / iPad', ar: '' }, form: [
+    sDevice('e.g. iPad Pro 11, iPad Air, Galaxy Tab S9'), sStorage(),
+    f('connectivity', 'choice', 'Connectivity', { def: 'Wi-Fi only', options: opts(['Wi-Fi only', 'Wi-Fi + Cellular']) }),
+    sBattery(), sCond(), sPrice(), sPhotos(), sBox(), f('charger', 'checkbox', 'Charger / cable'), sName(), sPhone(), sMsg()] },
+  { id: 'laptop', name: { en: 'Laptop', ar: '' }, form: [
+    sDevice('e.g. MacBook Air M2, Dell XPS 13, HP Pavilion'),
+    f('cpu', 'text', 'Processor (optional)', { ph: 'e.g. Apple M2, Core i7' }),
+    f('ram', 'select', 'RAM (optional)', { options: opts(['4GB', '8GB', '16GB', '32GB', '64GB']) }),
+    sStorage(), sBattery(), sCond(), sPrice(), sPhotos(), sBox(), f('charger', 'checkbox', 'Original charger'), sName(), sPhone(), sMsg()] },
+  { id: 'console', name: { en: 'Gaming console (PS / Xbox)', ar: '' }, form: [
+    sDevice('e.g. PlayStation 5, Xbox Series X, Nintendo Switch'),
+    f('edition', 'choice', 'Edition', { options: opts(['Disc', 'Digital']) }),
+    sStorage(),
+    f('controllers', 'number', 'Number of controllers', { ph: 'e.g. 2' }),
+    sCond(), sPrice(), sPhotos(), sBox(), f('charger', 'checkbox', 'Cables & power adapter'), sName(), sPhone(), sMsg()] },
+  { id: 'watch', name: { en: 'Smart watch', ar: '' }, form: [
+    sDevice('e.g. Apple Watch Series 9, Galaxy Watch 6'),
+    f('size', 'text', 'Size / strap (optional)', { ph: 'e.g. 45mm, sport band' }),
+    sBattery(), sCond(), sPrice(), sPhotos(), sBox(), f('charger', 'checkbox', 'Charger / cable'), sName(), sPhone(), sMsg()] },
+  { id: 'other', name: { en: 'Other', ar: '' }, form: [
+    sDevice('e.g. camera, drone, headphones, TV', 'Item name & model'), sCond(), sPrice(), sPhotos(), sBox(), sName(), sPhone(), sMsg()] },
+]
+/** Starting form for a category the admin adds. */
+export const NEW_CATEGORY_FORM = () => [
+  sDevice('e.g. brand and model', 'Item name & model'), sStorage(), sCond(), sPrice(), sPhotos(), sBox(), sName(), sPhone(), sMsg(),
+]
 
 export const FIELD_TYPES = [
   ['text', 'Short text'], ['textarea', 'Long text'], ['number', 'Number'], ['tel', 'Phone'], ['email', 'Email'],
@@ -153,7 +183,7 @@ function mergeFields(saved, defaults) {
       ph: d?.ph,
     })
   })
-  defaults.forEach((d) => { if (!seen.has(d.id)) out.push({ ...d, visible: false }) }) // new built-ins added later start hidden
+  defaults.forEach((d) => { if (!seen.has(d.id)) { if (d.auto) out.unshift({ ...d }); else out.push({ ...d, visible: false }) } }) // new built-ins added later start hidden (except ones marked auto)
   return out
 }
 
@@ -175,6 +205,26 @@ function mergeCities(list, fallback = DEFAULT_CITIES) {
     .filter((c) => (c.en || c.ar) && !seen.has((c.en || c.ar).toLowerCase()) && seen.add((c.en || c.ar).toLowerCase()))
 }
 
+function mergeCategories(saved, legacySell) {
+  const defaults = () => DEFAULT_SELL_CATEGORIES.map((c) => ({
+    id: c.id, builtin: true, name: { ...c.name },
+    form: Array.isArray(legacySell) ? mergeFields(legacySell.filter((x) => obj(x).id !== 'category'), c.form) : structuredClone(c.form),
+  }))
+  if (!Array.isArray(saved) || !saved.length) return defaults()
+  const seen = new Set()
+  const out = []
+  saved.forEach((raw) => {
+    const s = obj(raw)
+    const id = str(s.id).replace(/[^\w-]/g, '').slice(0, 30)
+    const d = DEFAULT_SELL_CATEGORIES.find((x) => x.id === id)
+    const name = { en: str(obj(s.name).en).trim().slice(0, 40) || d?.name.en || '', ar: str(obj(s.name).ar).trim().slice(0, 60) }
+    if (!id || seen.has(id) || !name.en) return
+    seen.add(id)
+    out.push({ id, builtin: !!d, name, form: mergeFields(s.form, d ? d.form : NEW_CATEGORY_FORM()) })
+  })
+  return out.length ? out : defaults()
+}
+
 export function mergeConfig(raw) {
   const c = obj(raw)
   const forms = obj(c.forms)
@@ -187,9 +237,9 @@ export function mergeConfig(raw) {
       : DEFAULT_FAQS.map((x) => ({ q: { en: x.q.en, ar: '' }, a: { en: x.a.en, ar: '' } })),
     forms: {
       order: mergeFields(forms.order, FORM_DEFAULTS.order),
-      sell: mergeFields(forms.sell, FORM_DEFAULTS.sell),
       contact: mergeFields(forms.contact, FORM_DEFAULTS.contact),
     },
+    sellCategories: mergeCategories(c.sellCategories, forms.sell),
     cities: mergeCities(c.cities),
     slots: mergeCities(c.slots, DEFAULT_SLOTS),
     visitDays: Math.min(30, Math.max(1, Math.floor(Number(c.visitDays)) || 7)),

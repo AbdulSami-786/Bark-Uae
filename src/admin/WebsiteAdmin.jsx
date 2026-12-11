@@ -5,13 +5,13 @@ import { Toggle } from './Modal'
 import { Spinner } from '../components/ui'
 import { compressImage } from '../lib/api'
 import { arOf } from '../lib/i18n'
-import { DEFAULT_CONFIG, FIELD_TYPES, FORM_DEFAULTS, mergeConfig, TEXT_DEFAULTS, THEMES } from '../lib/siteConfig'
+import { DEFAULT_CONFIG, DEFAULT_SELL_CATEGORIES, FIELD_TYPES, FORM_DEFAULTS, NEW_CATEGORY_FORM, mergeConfig, TEXT_DEFAULTS, THEMES } from '../lib/siteConfig'
 
 const SECTIONS = [
   ['banners', 'Banners & images'],
   ['texts', 'Website texts'],
   ['faqs', 'FAQ'],
-  ['forms', 'Forms (order · sell · contact)'],
+  ['forms', 'Forms (order · sell categories · contact)'],
   ['cities', 'Home visits'],
   ['look', 'Colour theme'],
 ]
@@ -21,6 +21,14 @@ const move = (list, i, d) => {
   const c = [...list]
   ;[c[i], c[j]] = [c[j], c[i]]
   return c
+}
+// Only what differs from the built-in defaults is saved, which keeps the stored settings small.
+const slimField = (f) => {
+  const o = { id: f.id, label: f.label, required: !!f.required, visible: f.visible !== false }
+  if (!f.builtin) o.type = f.type
+  if ((f.type === 'select' || f.type === 'choice') && f.options) o.options = f.options
+  if (f.type === 'photos') o.max = f.max || 4
+  return o
 }
 const LINKS = ['/', '/shop', '/shop?category=iPhones', '/shop?category=Android Phones', '/shop?sort=discount', '/sell', '/about', '/contact']
 
@@ -37,11 +45,20 @@ export default function WebsiteAdmin() {
   const save = async () => {
     setErr('')
     setMsg('')
-    const bad = Object.entries(cfg.forms).flatMap(([form, list]) => list.filter((f) => !(f.label.en || '').trim() && !(f.label.ar || '').trim()).map(() => form))
+    const lists = [...Object.entries(cfg.forms), ...cfg.sellCategories.map((c) => [`${c.name.en || 'sell'} category`, c.form])]
+    const bad = lists.flatMap(([form, list]) => list.filter((f) => !(f.label.en || '').trim() && !(f.label.ar || '').trim()).map(() => form))
     if (bad.length) return setErr(`A field in the ${bad[0]} form has no label.`)
+    const names = cfg.sellCategories.map((c) => (c.name.en || '').trim().toLowerCase())
+    if (names.some((n) => !n)) return setErr('Every sell category needs an English name.')
+    if (new Set(names).size !== names.length) return setErr('Two sell categories have the same name.')
     setBusy(true)
     try {
-      const res = await api('saveSiteConfig', { config: cfg })
+      const out = {
+        ...cfg,
+        forms: Object.fromEntries(Object.entries(cfg.forms).map(([k, l]) => [k, l.map(slimField)])),
+        sellCategories: cfg.sellCategories.map((c) => ({ id: c.id, name: { en: c.name.en.trim(), ar: c.name.ar.trim() }, form: c.form.map(slimField) })),
+      }
+      const res = await api('saveSiteConfig', { config: out })
       setData((d) => ({ ...d, config: res.config }))
       setDirty(false)
       setMsg('Saved. The website shows your changes within a minute.')
@@ -92,7 +109,7 @@ export default function WebsiteAdmin() {
           </section>
         </div>
       )}
-      {section === 'forms' && <FormsEditor forms={cfg.forms} onChange={(forms) => patch({ forms })} />}
+      {section === 'forms' && <FormsEditor forms={cfg.forms} categories={cfg.sellCategories} onChange={(forms) => patch({ forms })} onCategories={(sellCategories) => patch({ sellCategories })} />}
       {section === 'look' && (
         <section className="card p-5 sm:p-6">
           <h2 className="text-lg font-extrabold">Colour theme</h2>
@@ -303,32 +320,15 @@ function ListEditor({ title, intro, noun, list, onChange, phEn, phAr, emptyNote 
 
 /* ------------------------------------------------------------------ forms */
 
-const FORM_TABS = [['order', 'Order form (checkout)'], ['sell', 'Sell / trade-in form'], ['contact', 'Contact form']]
+const FORM_TABS = [['order', 'Order form (checkout)'], ['sell', 'Sell / trade-in forms'], ['contact', 'Contact form']]
 const FORM_NOTE = {
   order: 'Customers fill this in at checkout. Name and phone are always needed so you can reach them.',
-  sell: 'Customers fill this in to get an estimated price. Selling itself is done in your shop.',
+  sell: 'Customers first choose what they are selling, then fill in that category\'s own form to get an estimated price. Selling itself is done at the door or in your shop.',
   contact: 'The "Send a message" form on the Contact page.',
 }
 
-function FormsEditor({ forms, onChange }) {
+function FormsEditor({ forms, categories, onChange, onCategories }) {
   const [tab, setTab] = useState('order')
-  const list = forms[tab]
-  const setList = (l) => onChange({ ...forms, [tab]: l })
-  const set = (i, p) => setList(list.map((f, k) => (k === i ? { ...f, ...p } : f)))
-  const [newType, setNewType] = useState('text')
-  const [newLabel, setNewLabel] = useState('')
-
-  const add = () => {
-    const label = newLabel.trim()
-    if (!label) return
-    let id = 'x' + label.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14)
-    if (id === 'x') id = 'xfield'
-    while (list.some((f) => f.id === id)) id += Math.floor(Math.random() * 10)
-    const needsOptions = newType === 'select' || newType === 'choice'
-    setList([...list, { id, builtin: false, type: newType, label: { en: label, ar: '' }, required: false, visible: true, options: needsOptions ? [{ en: 'Option 1', ar: '' }, { en: 'Option 2', ar: '' }] : undefined }])
-    setNewLabel('')
-  }
-
   return (
     <section className="card p-5 sm:p-6">
       <nav className="no-scrollbar mb-4 flex gap-2 overflow-x-auto" role="tablist">
@@ -337,7 +337,106 @@ function FormsEditor({ forms, onChange }) {
         ))}
       </nav>
       <p className="mb-5 text-sm text-ink-500">{FORM_NOTE[tab]} Use the arrows to reorder, switch fields off, make them required, or add your own questions.</p>
+      {tab === 'sell'
+        ? <CategoriesEditor categories={categories} onChange={onCategories} />
+        : <FieldsEditor list={forms[tab]} setList={(l) => onChange({ ...forms, [tab]: l })} defaults={FORM_DEFAULTS[tab]} what="form" />}
+    </section>
+  )
+}
 
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14)
+
+function CategoriesEditor({ categories, onChange }) {
+  const [sel, setSel] = useState(categories[0]?.id)
+  const [newName, setNewName] = useState('')
+  const [from, setFrom] = useState('')
+  const idx = Math.max(0, categories.findIndex((c) => c.id === sel))
+  const cat = categories[idx]
+  const setCat = (p) => onChange(categories.map((c, k) => (k === idx ? { ...c, ...p } : c)))
+
+  const add = () => {
+    const name = newName.trim().slice(0, 40)
+    if (!name) return
+    if (categories.some((c) => c.name.en.toLowerCase() === name.toLowerCase())) return alert(`There is already a category called "${name}".`)
+    let id = 'c' + (slug(name) || 'item')
+    while (categories.some((c) => c.id === id)) id += Math.floor(Math.random() * 10)
+    const base = categories.find((c) => c.id === from)
+    const form = base ? structuredClone(base.form) : NEW_CATEGORY_FORM()
+    onChange([...categories, { id, builtin: false, name: { en: name, ar: '' }, form }])
+    setSel(id)
+    setNewName('')
+  }
+  const remove = () => {
+    if (categories.length < 2) return
+    if (!confirm(`Delete the category "${cat.name.en}" and its form? Requests already received keep their details.`)) return
+    const rest = categories.filter((_, k) => k !== idx)
+    onChange(rest)
+    setSel(rest[Math.max(0, idx - 1)].id)
+  }
+  const defaultForm = DEFAULT_SELL_CATEGORIES.find((d) => d.id === cat.id)?.form || NEW_CATEGORY_FORM()
+
+  return (
+    <div>
+      <p className="mb-2 text-sm font-extrabold">Categories <span className="font-semibold text-ink-500">({categories.length})</span></p>
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Sell categories">
+        {categories.map((c) => (
+          <button key={c.id} role="tab" aria-selected={cat.id === c.id} onClick={() => setSel(c.id)} className={`rounded-xl border-2 px-4 py-2 text-sm font-bold ${cat.id === c.id ? 'border-brand-400 bg-brand-50' : 'border-ink-200 hover:border-ink-400'}`}>{c.name.en}</button>
+        ))}
+      </div>
+
+      <div className="mb-5 rounded-2xl bg-ink-50 p-4">
+        <p className="mb-3 text-sm font-extrabold">Add a category</p>
+        <div className="grid gap-3 sm:grid-cols-[1fr_14rem_auto]">
+          <input className="input" value={newName} maxLength={40} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} placeholder="Name, e.g. Camera, Drone, TV" aria-label="New category name" />
+          <select className="input" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Start the new form from">
+            <option value="">Start from a basic form</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>Copy "{c.name.en}" form</option>)}
+          </select>
+          <button type="button" onClick={add} disabled={!newName.trim()} className="btn-dark"><Plus className="h-4 w-4" /> Add category</button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border-2 border-brand-200 p-4 sm:p-5" key={cat.id}>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-extrabold">Form for: {cat.name.en}</p>
+          {cat.builtin && <span className="chip bg-brand-50 text-brand-700">Built-in</span>}
+          <div className="ml-auto flex gap-1">
+            <button type="button" onClick={() => onChange(move(categories, idx, -1))} disabled={idx === 0} className="btn-outline btn-sm" aria-label="Move category earlier"><ArrowUp className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => onChange(move(categories, idx, 1))} disabled={idx === categories.length - 1} className="btn-outline btn-sm" aria-label="Move category later"><ArrowDown className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={remove} disabled={categories.length < 2} className="btn-outline btn-sm text-red-600" aria-label="Delete category"><Trash2 className="h-3.5 w-3.5" /></button>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <label className="block"><span className="label">Category name (English)</span><input className="input" maxLength={40} value={cat.name.en} onChange={(e) => setCat({ name: { ...cat.name, en: e.target.value } })} /></label>
+          <label className="block"><span className="label">Category name (Arabic)</span><input className="input" dir="rtl" maxLength={60} value={cat.name.ar} placeholder={arOf(cat.name.en) || ''} onChange={(e) => setCat({ name: { ...cat.name, ar: e.target.value } })} /></label>
+        </div>
+        <div className="mt-5">
+          <FieldsEditor list={cat.form} setList={(form) => setCat({ form })} defaults={defaultForm} what="category form" />
+        </div>
+      </div>
+      <button type="button" onClick={() => { if (confirm('Reset ALL sell categories and their forms to the defaults? Categories you added will be removed.')) { onChange(DEFAULT_SELL_CATEGORIES.map((c) => ({ id: c.id, builtin: true, name: { ...c.name }, form: structuredClone(c.form) }))); setSel(DEFAULT_SELL_CATEGORIES[0].id) } }} className="btn-outline btn-sm mt-4"><RotateCcw className="h-3.5 w-3.5" /> Reset all categories to the defaults</button>
+    </div>
+  )
+}
+
+function FieldsEditor({ list, setList, defaults, what }) {
+  const set = (i, p) => setList(list.map((f, k) => (k === i ? { ...f, ...p } : f)))
+  const [newType, setNewType] = useState('text')
+  const [newLabel, setNewLabel] = useState('')
+
+  const add = () => {
+    const label = newLabel.trim()
+    if (!label) return
+    let id = 'x' + slug(label)
+    if (id === 'x') id = 'xfield'
+    while (list.some((f) => f.id === id)) id += Math.floor(Math.random() * 10)
+    const needsOptions = newType === 'select' || newType === 'choice'
+    setList([...list, { id, builtin: false, type: newType, label: { en: label, ar: '' }, required: false, visible: true, options: needsOptions ? [{ en: 'Option 1', ar: '' }, { en: 'Option 2', ar: '' }] : undefined }])
+    setNewLabel('')
+  }
+
+  return (
+    <div>
       <div className="space-y-3">
         {list.map((f, i) => (
           <div key={f.id} className={`rounded-2xl border p-4 ${f.visible ? 'border-ink-200' : 'border-dashed border-ink-300 bg-ink-50/60'}`}>
@@ -380,8 +479,8 @@ function FormsEditor({ forms, onChange }) {
         <p className="mt-2 text-xs text-ink-500">Answers to your own fields appear in the order / request details in this admin panel.</p>
       </div>
 
-      <button type="button" onClick={() => setList(structuredClone(FORM_DEFAULTS[tab]))} className="btn-outline btn-sm mt-4"><RotateCcw className="h-3.5 w-3.5" /> Reset this form to the default fields</button>
-    </section>
+      <button type="button" onClick={() => setList(structuredClone(defaults))} className="btn-outline btn-sm mt-4"><RotateCcw className="h-3.5 w-3.5" /> Reset this {what} to the default fields</button>
+    </div>
   )
 }
 
